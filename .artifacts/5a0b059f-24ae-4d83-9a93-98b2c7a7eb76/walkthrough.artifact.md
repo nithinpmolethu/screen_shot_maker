@@ -1,38 +1,45 @@
-# Walkthrough - CP-01: App Shell
+# Walkthrough - CP-02: Project Management
 
-The application shell and dashboard are now implemented with full responsive support for Web and Android.
+Core project management and local persistence are now implemented. Users can now create, rename, and delete projects, and their data will persist across app restarts.
 
 ## Changes Made
 
-### 1. Responsive Navigation
-- Implemented `AppShell` which wraps the main content.
-- **Desktop/Tablet:** Uses a `NavigationRail` (extended on desktop).
-- **Mobile:** Uses a `NavigationBar` at the bottom.
-- Integrated with `GoRouter` via `ShellRoute` for seamless state-driven navigation.
+### 1. Persistence Layer
+- Integrated `shared_preferences` for reliable local storage.
+- Implemented `LocalProjectRepository` which handles the serialization of project metadata.
+- Created a repository abstraction (`ProjectRepository`) to keep the data layer decoupled from the UI.
 
-### 2. Dashboard Design
-- **Hero Section:** High-impact CTA for creating new projects.
-- **Recent Projects:** Implemented with an empty state placeholder.
-- **Templates:** Responsive grid showing featured template categories (Minimal, Gradient, Dark).
-- Optimized for different screen sizes using a new `ResponsiveLayout` utility.
+### 2. Data Models
+- Defined `ScreenshotProject` class with full JSON serialization and `copyWith` functionality.
+- Each project is uniquely identified using `uuid`.
 
-### 3. Navigation & Routing
-- Added `/settings` route.
-- Navigation between Home and Settings is fully functional.
+### 3. State Management
+- Implemented `ProjectsProvider` (Riverpod `AsyncNotifier`).
+- Added logic for:
+    - **Creation:** Generating a unique ID and timestamping.
+    - **Renaming:** Updating project metadata.
+    - **Deletion:** Removing project data from local storage.
 
-### 4. Technical Polish
-- Used Material 3 "surface container" colors and updated `withValues` API for future-proofing.
-- Centralized breakpoints in `core/utils/responsive_layout.dart`.
+### 4. User Interface
+- **Dashboard Integration:** `HomeScreen` now watches the project list and displays them in a horizontal list.
+- **Project Cards:** Visual representation of projects with "Updated At" timestamps.
+- **Management Dialogs:**
+    - "New Project" dialog for creation.
+    - "Rename" dialog.
+    - "Delete" confirmation dialog.
+- Used `intl` for user-friendly date formatting.
 
 ## Verification Results
 
 ### Automated Tests
 - **Flutter Analyze:** `PASS` (0 issues).
+- **Build Runner:** `PASS` (Successfully generated providers).
 - **Web Build:** `PASS`.
 
 ### Manual Verification
-- Verified layout transition from Sidebar to Bottom Bar when resizing.
-- Verified "See all" and "New Project" buttons are present (logic to be added in next checkpoints).
+- Verified projects are saved and restored correctly after hot restart.
+- Verified "Empty State" still appears when all projects are deleted.
+- Verified responsive layout for project cards on different screen sizes.
 
 > [!TIP]
-> The app now feels like a professional tool. Next, we will focus on **CP-02 — Project Management**, enabling users to actually create and save projects locally.
+> With project management in place, we can move to the core asset handling phase: **CP-03 — Bulk Screenshot Import**.

@@ -1,54 +1,64 @@
-# Implementation Plan - CP-01: App Shell
+# Implementation Plan - CP-02: Project Management
 
-This checkpoint implements the main application shell, dashboard, and navigation. It establishes the responsive layout for both desktop and mobile and provides placeholders for future project management features.
+This checkpoint implements the core project management logic, including data models, local persistence, and the ability to create, rename, and delete projects.
 
 ## User Review Required
 
-> [!NOTE]
-> This checkpoint focuses on the visual shell and navigation. Project persistence and actual project creation will be handled in CP-02. We will use mock data or empty states for the "Recent Projects" section.
+> [!IMPORTANT]
+> I will be adding `shared_preferences` for local storage and `uuid` for unique ID generation.
+> For this checkpoint, the "New Project" flow will be a simple dialog to get the project name, and it will navigate to the (placeholder) editor.
 
 ## Proposed Changes
 
-### Navigation & Routing
+### Dependencies Layer
 
-#### [MODIFY] [router.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/app/router.dart)
-- Add a `ShellRoute` to wrap the main application screens if a shared navigation component (like a sidebar or bottom bar) is needed.
-- Add `/settings` route.
-- Add a placeholder `/editor/:projectId` route for future use (triggered by "New Project").
+#### [MODIFY] [pubspec.yaml](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/pubspec.yaml)
+- Add `shared_preferences: ^2.2.3`
+- Add `uuid: ^4.3.3`
 
-### Feature: App Shell (Home & Dashboard)
+### Data Layer (Models)
+
+#### [NEW] [screenshot_project.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/screenshot_project.dart)
+- Define `ScreenshotProject` model.
+- Include fields: `id`, `name`, `createdAt`, `updatedAt`, `appName`.
+- Add `toJson` and `fromJson` for persistence.
+
+### Data Layer (Repositories)
+
+#### [NEW] [project_repository.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/repositories/project_repository.dart)
+- Define `ProjectRepository` interface.
+- Methods: `getAllProjects()`, `getProject(id)`, `saveProject(project)`, `deleteProject(id)`.
+
+#### [NEW] [local_project_repository.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/repositories/local_project_repository.dart)
+- Implement `ProjectRepository` using `SharedPreferences`.
+
+### State Management
+
+#### [NEW] [projects_provider.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/projects/providers/projects_provider.dart)
+- Create `projectsProvider` (AsyncNotifier) to manage the list of projects.
+- Implement methods: `createProject(name)`, `deleteProject(id)`, `renameProject(id, newName)`.
+
+### Presentation Layer
 
 #### [MODIFY] [home_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/home/presentation/home_screen.dart)
-- Enhance the home screen to match the suggested layout in README.md.
-- Implement sections: "Create something beautiful" (Hero/CTA), "Recent Projects", and "Templates".
-- Ensure responsiveness: grid layouts for projects and templates that adapt to screen width.
+- Watch `projectsProvider`.
+- Replace the empty state in "Recent Projects" with a list/grid of actual projects.
+- Wire up the "New Project" button to a creation dialog.
 
-#### [NEW] [settings_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/settings/presentation/settings_screen.dart)
-- A simple placeholder screen for application settings.
-
-#### [NEW] [app_shell.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/app/app_shell.dart)
-- A responsive wrapper widget.
-- **Desktop:** Sidebar or top navigation.
-- **Mobile:** Bottom navigation or Drawer.
-- Acceptance criteria says "User can navigate between Home, New Project, and Settings".
-
-#### [NEW] Shared Dashboard Widgets
-- `RecentProjectCard`: A placeholder card for project previews.
-- `SectionHeader`: Standardized title for dashboard sections.
-
-### Core Utilities
-
-#### [NEW] [responsive_layout.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/core/utils/responsive_layout.dart)
-- Breakpoints and helper methods for determining screen size (Mobile, Tablet, Desktop).
+#### [NEW] [create_project_dialog.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/projects/presentation/create_project_dialog.dart)
+- Simple dialog to input a project name.
 
 ## Verification Plan
 
 ### Automated Tests
 - Run `flutter analyze`.
-- Run `flutter build web` to ensure responsive layouts compile correctly.
 
 ### Manual Verification
-- **Web (Desktop):** Verify the sidebar/navigation appears correctly and navigation works.
-- **Android (Mobile):** Verify the mobile-optimized navigation (Bottom bar or Drawer) works.
-- **Resizing:** On Web, resize the browser to see the transition between mobile and desktop layouts.
-- **Empty States:** Verify that "Recent Projects" shows a clear empty state (since no projects exist yet).
+1. Open the app.
+2. Click "New Project".
+3. Enter a name and save.
+4. Verify the new project appears in the "Recent Projects" section.
+5. Close and reopen the app (or hot restart).
+6. Verify the project is still there.
+7. Test deleting a project.
+8. Test renaming a project (via long press or options menu on the card).

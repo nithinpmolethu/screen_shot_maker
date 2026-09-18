@@ -1,13 +1,10 @@
-# Task List - CP-01: App Shell
+# Task List - CP-02: Project Management
 
-- [x] Create `ResponsiveLayout` utility
-- [x] Create `SettingsScreen` placeholder
-- [x] Create `AppShell` for responsive navigation
-- [x] Update `AppRouter` with `ShellRoute`
-- [x] Update `HomeScreen` with Dashboard sections
-    - [x] Hero section
-    - [x] Recent Projects section (Empty state)
-    - [x] Templates section
+- [x] Add dependencies (`shared_preferences`, `uuid`)
+- [x] Create `ScreenshotProject` model
+- [x] Implement `ProjectRepository` and `LocalProjectRepository`
+- [x] Create `ProjectsProvider` (Riverpod AsyncNotifier)
+- [x] Create `CreateProjectDialog`
+- [x] Update `HomeScreen` to display and manage projects
 - [x] Run `build_runner`
 - [x] Run `flutter analyze`
-- [x] Verify Web build

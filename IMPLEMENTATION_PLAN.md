@@ -47,14 +47,14 @@ This file is the execution checklist for the project.
 
 ## CP-02 — Project Management
 
-- [ ] Project model
-- [ ] Create project
-- [ ] Rename project
-- [ ] Delete project
-- [ ] Save project
-- [ ] Load project
-- [ ] Recent projects
-- [ ] Local persistence abstraction
+- [x] Project model
+- [x] Create project
+- [x] Rename project
+- [x] Delete project
+- [x] Save project
+- [x] Load project
+- [x] Recent projects
+- [x] Local persistence abstraction
 
 **Acceptance:** Create a project, close/reopen the app, and recover the project.
 
