@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_view.dart';
 import '../../../data/models/editor/design_element.dart';
 import '../../../services/image_service.dart';
 import '../providers/projects_provider.dart';
@@ -167,23 +169,39 @@ class _ProjectOrganizerScreenState extends ConsumerState<ProjectOrganizerScreen>
                 ),
               ],
             ),
-      body: projectAsync.when(
-        data: (project) {
-          if (project == null) return const Center(child: Text('Project not found'));
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        child: projectAsync.when(
+          data: (project) {
+            if (project == null) {
+              return const ErrorView(
+                key: ValueKey('not_found'),
+                message: 'Project not found',
+              );
+            }
 
-          return Column(
-            children: [
-              if (_isImporting) const LinearProgressIndicator(),
-              Expanded(
-                child: project.screenshots.isEmpty
-                    ? _buildEmptyState()
-                    : _buildScreenshotGrid(project),
-              ),
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text('Error: $err')),
+            return Column(
+              key: const ValueKey('data'),
+              children: [
+                if (_isImporting) const LinearProgressIndicator(),
+                Expanded(
+                  child: project.screenshots.isEmpty
+                      ? _buildEmptyState()
+                      : _buildScreenshotGrid(project),
+                ),
+              ],
+            );
+          },
+          loading: () => const LoadingView(
+            key: ValueKey('loading'),
+            message: 'Opening project...',
+          ),
+          error: (err, _) => ErrorView(
+            key: const ValueKey('error'),
+            message: err.toString(),
+            onRetry: () => ref.invalidate(projectDetailProvider(widget.projectId)),
+          ),
+        ),
       ),
       floatingActionButton: _isSelectionMode
           ? null

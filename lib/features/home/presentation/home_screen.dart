@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_view.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../projects/presentation/create_project_dialog.dart';
 import '../../projects/providers/projects_provider.dart';
@@ -29,10 +31,21 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 48),
                 _buildSectionHeader(context, 'Recent Projects', Icons.history),
                 const SizedBox(height: 16),
-                projectsAsync.when(
-                  data: (projects) => _buildRecentProjects(context, ref, projects),
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (err, stack) => Center(child: Text('Error: $err')),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: projectsAsync.when(
+                    data: (projects) => _buildRecentProjects(context, ref, projects),
+                    loading: () => const SizedBox(
+                      key: ValueKey('loading'),
+                      height: 200,
+                      child: LoadingView(),
+                    ),
+                    error: (err, stack) => ErrorView(
+                      key: const ValueKey('error'),
+                      message: err.toString(),
+                      onRetry: () => ref.invalidate(projectsProvider),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 48),
                 _buildSectionHeader(context, 'Templates', Icons.auto_awesome_outlined),
@@ -164,6 +177,7 @@ class HomeScreen extends ConsumerWidget {
     final isMobile = ResponsiveLayout.isMobile(context);
 
     return SizedBox(
+      key: const ValueKey('data'),
       height: 200,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -265,14 +279,17 @@ class _ProjectCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Container(
-                width: double.infinity,
-                color: theme.colorScheme.surfaceContainerHighest,
-                child: Center(
-                  child: Icon(
-                    Icons.collections_outlined,
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                    size: 40,
+              child: Hero(
+                tag: 'project_icon_${project.id}',
+                child: Container(
+                  width: double.infinity,
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  child: Center(
+                    child: Icon(
+                      Icons.collections_outlined,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                      size: 40,
+                    ),
                   ),
                 ),
               ),

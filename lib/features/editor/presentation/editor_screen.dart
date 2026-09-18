@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/loading_view.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../../data/models/editor/canvas_presets.dart';
 import '../../../data/models/editor/design_document.dart';
@@ -179,8 +181,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           ),
         );
       },
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (err, _) => Scaffold(body: Center(child: Text('Error: $err'))),
+      loading: () => const Scaffold(body: LoadingView(message: 'Loading editor...')),
+      error: (err, _) => Scaffold(
+        body: ErrorView(
+          message: err.toString(),
+          onRetry: () => ref.invalidate(projectDetailProvider(widget.projectId)),
+        ),
+      ),
     );
   }
 

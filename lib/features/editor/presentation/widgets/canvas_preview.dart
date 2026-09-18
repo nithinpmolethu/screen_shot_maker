@@ -102,13 +102,15 @@ class _CanvasPreviewState extends ConsumerState<CanvasPreview> {
                         child: ClipRect(
                           child: Stack(
                             children: [
-                              CustomPaint(
-                                painter: _CanvasPainter(
-                                  project: widget.project.copyWith(design: workingDesign),
-                                  selectedId: selectedId,
-                                  loadedImages: loadedImages,
+                              RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: _CanvasPainter(
+                                    project: widget.project.copyWith(design: workingDesign),
+                                    selectedId: selectedId,
+                                    loadedImages: loadedImages,
+                                  ),
+                                  size: Size(canvas.totalWidth, canvas.height),
                                 ),
-                                size: Size(canvas.totalWidth, canvas.height),
                               ),
                               if (selectedId != null)
                                 ..._buildHandles(context, ref, workingDesign, selectedId, isMobile),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -22,6 +23,12 @@ class SettingsScreen extends StatelessWidget {
             title: const Text('Storage'),
             subtitle: const Text('Manage local project data'),
             onTap: () {},
+          ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('Privacy Policy'),
+            subtitle: const Text('How we handle your data'),
+            onTap: () => context.goNamed('privacy_policy'),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),

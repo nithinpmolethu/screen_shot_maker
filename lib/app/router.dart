@@ -5,6 +5,7 @@ import '../features/editor/presentation/editor_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/projects/presentation/project_organizer_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/settings/presentation/privacy_policy_screen.dart';
 import 'app_shell.dart';
 
 part 'router.g.dart';
@@ -27,6 +28,13 @@ GoRouter router(RouterRef ref) {
             path: '/settings',
             name: 'settings',
             builder: (context, state) => const SettingsScreen(),
+            routes: [
+              GoRoute(
+                path: 'privacy',
+                name: 'privacy_policy',
+                builder: (context, state) => const PrivacyPolicyScreen(),
+              ),
+            ],
           ),
           GoRoute(
             path: '/project/:id',

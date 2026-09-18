@@ -289,18 +289,18 @@ Initial templates:
 
 ## CP-16 — Polish & Release
 
-- [ ] Loading states
-- [ ] Error states
-- [ ] Empty states
-- [ ] Animations
-- [ ] Performance optimization
-- [ ] Web memory optimization
-- [ ] Android performance testing
-- [ ] Release Android build
-- [ ] Web production build
-- [ ] App icon
-- [ ] Splash screen
-- [ ] Privacy policy
-- [ ] Final QA
+- [x] Loading states
+- [x] Error states
+- [x] Empty states
+- [x] Animations
+- [x] Performance optimization
+- [x] Web memory optimization
+- [x] Android performance testing
+- [x] Release Android build
+- [x] Web production build
+- [x] App icon
+- [x] Splash screen
+- [x] Privacy policy
+- [x] Final QA
 
 **Acceptance:** Production-ready MVP.
