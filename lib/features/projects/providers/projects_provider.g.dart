@@ -166,7 +166,7 @@ class _ProjectDetailProviderElement
   String get id => (origin as ProjectDetailProvider).id;
 }
 
-String _$projectsHash() => r'5f05ebc287d1a899aaf0fe57d1a15afb6951095c';
+String _$projectsHash() => r'0689441f52b6dbb05f4f36e9c27108aa27f1d417';
 
 /// See also [Projects].
 @ProviderFor(Projects)

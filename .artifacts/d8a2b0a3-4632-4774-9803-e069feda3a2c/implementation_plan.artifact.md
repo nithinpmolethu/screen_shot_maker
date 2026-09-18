@@ -1,43 +1,54 @@
-# Implementation Plan — Fix Web Assets & Icons
+# Implementation Plan — CP-04: Screenshot Organizer
 
-This plan addresses the issues visible in the web screenshot: icons not loading and screenshots appearing as placeholders.
+This checkpoint focuses on providing users with tools to organize their imported screenshots. This includes reordering, duplicating, renaming, replacing, and multi-selection for bulk actions.
 
 ## User Review Required
 
-> [!NOTE]
-> **Web Persistence:** On the web, screenshots will be kept in memory. This means if you refresh the browser page, the screenshot images will disappear (placeholder will show) until you re-import them. A permanent solution (e.g., IndexedDB) is scheduled for later phases.
+> [!IMPORTANT]
+> **Reordering UI:** I will use the `reorderable_grid_view` package to provide a smooth drag-and-drop experience. This requires adding a new dependency.
+> **Selection Model:** I will implement a local selection state in the `ProjectOrganizerScreen` to handle multi-select actions.
 
 ## Proposed Changes
 
-### [Component] Flutter Configuration
+### [Component] Dependencies
 
 #### [MODIFY] [pubspec.yaml](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/pubspec.yaml)
-- Add the `flutter:` section with `uses-material-design: true` to enable Material Icons on all platforms.
+- Add `reorderable_grid_view: ^2.3.1` (or latest stable compatible version).
 
 ---
 
-### [Component] Services
+### [Component] State Management
 
-#### [MODIFY] [image_service.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/services/image_service.dart)
-- Implement an in-memory cache (`_webImageCache`) specifically for the Web platform.
-- Store the picked image bytes in this cache during `processScreenshot`.
-- Provide a static method `getWebImage(String id)` to retrieve these bytes.
+#### [MODIFY] [projects_provider.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/projects/providers/projects_provider.dart)
+- Add `reorderScreenshots(String projectId, int oldIndex, int newIndex)`
+- Add `duplicateScreenshot(String projectId, String screenshotId)`
+- Add `renameScreenshot(String projectId, String screenshotId, String newName)`
+- Add `replaceScreenshot(String projectId, String screenshotId, ScreenshotItem newItem)`
 
 ---
 
 ### [Component] User Interface
 
 #### [MODIFY] [project_organizer_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/projects/presentation/project_organizer_screen.dart)
-- Update the screenshot grid to check for cached web images.
-- Use `Image.memory` to display the screenshot if it exists in the `ImageService` cache.
-- Fall back to a descriptive placeholder (e.g., "Image in memory") only if the cache is empty.
+- Replace `GridView.builder` with `ReorderableGridView.builder`.
+- Implement selection state (`Set<String> _selectedIds`).
+- Add an `AppBar` that changes when items are selected (showing count and bulk actions like Delete).
+- Enhance the `_ScreenshotCard` with:
+    - Long press to enter selection mode.
+    - Checkbox/Overlay for selection.
+    - Context menu (Rename, Replace, Duplicate, Delete).
+- Implement "Rename" dialog.
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `flutter analyze` to ensure no syntax errors.
+- Run `flutter analyze` to ensure no regressions.
+- Run `flutter build web` to verify web compatibility.
 
 ### Manual Verification
-- Run `flutter run -d chrome` (or refresh the existing session).
-- Verify that icons in the sidebar and buttons (Home, Settings, Add) are now visible.
-- Import a screenshot and verify it renders in the grid immediately.
+- Import multiple screenshots.
+- Drag and drop to reorder them; verify the order persists after a reload.
+- Long press to select multiple items and delete them at once.
+- Duplicate a screenshot and verify it appears in the grid.
+- Rename a screenshot and verify the change is reflected.
+- Replace a screenshot with a new file.

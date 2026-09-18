@@ -1,6 +1,8 @@
-# Task: Fix Web Assets & Icons
+# Task: CP-04 — Screenshot Organizer (Refined Interaction)
 
-- [x] Enable Material Icons in `pubspec.yaml`
-- [x] Implement in-memory cache in `ImageService`
-- [x] Update `ProjectOrganizerScreen` to display web images
-- [x] Verify implementation
+- [x] Add `_isSelectionMode` and `_selectedIds` state to `ProjectOrganizerScreen`
+- [x] Update `AppBar` with "Select" toggle and bulk actions
+- [x] Update `_ScreenshotCard` to support explicit selection mode and bubble long-press for reordering
+- [x] Disable reordering while in selection mode for better UX (checked in callback)
+- [x] Verify drag-and-drop reordering works via long-press in normal mode
+- [x] Verify multi-selection works via tapping in selection mode

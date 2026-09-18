@@ -98,4 +98,106 @@ class Projects extends _$Projects {
       ref.invalidateSelf();
     }
   }
+
+  Future<void> reorderScreenshots(String projectId, int oldIndex, int newIndex) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final screenshots = List<ScreenshotItem>.from(project.screenshots);
+      final item = screenshots.removeAt(oldIndex);
+      screenshots.insert(newIndex, item);
+
+      final updatedProject = project.copyWith(
+        screenshots: screenshots,
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> duplicateScreenshot(String projectId, String screenshotId) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final index = project.screenshots.indexWhere((s) => s.id == screenshotId);
+      if (index != -1) {
+        final original = project.screenshots[index];
+        final duplicate = original.copyWith(
+          id: const Uuid().v4(),
+          name: '${original.name} (copy)',
+        );
+
+        final screenshots = List<ScreenshotItem>.from(project.screenshots);
+        screenshots.insert(index + 1, duplicate);
+
+        final updatedProject = project.copyWith(
+          screenshots: screenshots,
+          updatedAt: DateTime.now(),
+        );
+        await repository.saveProject(updatedProject);
+        ref.invalidateSelf();
+      }
+    }
+  }
+
+  Future<void> renameScreenshot(String projectId, String screenshotId, String newName) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final screenshots = project.screenshots.map((s) {
+        if (s.id == screenshotId) {
+          return s.copyWith(name: newName);
+        }
+        return s;
+      }).toList();
+
+      final updatedProject = project.copyWith(
+        screenshots: screenshots,
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> replaceScreenshot(String projectId, String screenshotId, ScreenshotItem newItem) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final screenshots = project.screenshots.map((s) {
+        if (s.id == screenshotId) {
+          return newItem.copyWith(id: s.id); // Keep the same ID
+        }
+        return s;
+      }).toList();
+
+      final updatedProject = project.copyWith(
+        screenshots: screenshots,
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> removeScreenshots(String projectId, Set<String> screenshotIds) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final updatedScreenshots =
+          project.screenshots.where((s) => !screenshotIds.contains(s.id)).toList();
+      final updatedProject = project.copyWith(
+        screenshots: updatedScreenshots,
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
 }

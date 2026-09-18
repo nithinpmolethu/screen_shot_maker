@@ -78,13 +78,13 @@ This file is the execution checklist for the project.
 
 ## CP-04 — Screenshot Organizer
 
-- [ ] Screenshot grid
-- [ ] Reorder
-- [ ] Delete
-- [ ] Replace
-- [ ] Duplicate
-- [ ] Rename
-- [ ] Selection state
+- [x] Screenshot grid
+- [x] Reorder
+- [x] Delete
+- [x] Replace
+- [x] Duplicate
+- [x] Rename
+- [x] Selection state
 
 **Acceptance:** User can completely organize an imported screenshot set.
 
