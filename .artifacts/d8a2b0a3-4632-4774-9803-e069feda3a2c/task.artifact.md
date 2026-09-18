@@ -1,10 +1,19 @@
-# Task: CP-05 — Assets, Fonts & Backgrounds
+# Task: CP-07 — Design Elements
 
-- [x] Create styling models
-    - [x] `BackgroundConfig` (Solid, Gradient, Image)
-    - [x] `FontConfig`
-- [x] Update `ScreenshotProject` model and JSON serialization
-- [x] Implement Styling Presets (curated backgrounds and fonts)
-- [x] Create `StylingProvider` to manage project-specific styles (Integrated into `Projects` notifier)
-- [x] Add "Style" tab/settings to `ProjectOrganizerScreen`
-- [x] Verify persistence of styling choices
+- [x] Implement Concrete Element Models
+    - [x] `TextElement`
+    - [x] `ScreenshotElement`
+    - [x] `ShapeElement`
+- [x] Update `_CanvasPainter` for element rendering
+    - [x] Text rendering
+    - [x] Screenshot image rendering (placeholder)
+    - [x] Shape rendering
+- [x] Enhance `EditorProvider` with manipulation methods (Integrated into `Projects` notifier)
+- [x] Implement Hit-testing for element selection
+- [x] Implement Move interaction
+- [ ] Implement Resize/Rotate interactions (Bounding Box)
+- [x] Update Sidebars:
+    - [x] Add element toolbar (Text, Shape)
+    - [x] Layer list (Selection support)
+    - [x] Property editor (Basic X, Y, Text, Font size)
+- [x] Verify persistence and interactions

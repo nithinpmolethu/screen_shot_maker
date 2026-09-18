@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../features/editor/presentation/editor_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/projects/presentation/project_organizer_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -34,6 +35,16 @@ GoRouter router(RouterRef ref) {
               final id = state.pathParameters['id']!;
               return ProjectOrganizerScreen(projectId: id);
             },
+            routes: [
+              GoRoute(
+                path: 'editor',
+                name: 'editor',
+                builder: (context, state) {
+                  final id = state.pathParameters['id']!;
+                  return EditorScreen(projectId: id);
+                },
+              ),
+            ],
           ),
         ],
       ),

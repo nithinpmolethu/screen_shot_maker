@@ -1,52 +1,68 @@
-# Implementation Plan — CP-05: Assets, Fonts & Backgrounds
+# Implementation Plan — CP-07: Design Elements
 
-This checkpoint focuses on building the foundational styling system for the screenshots. We will implement models and providers for backgrounds (colors, gradients, images) and fonts.
+This checkpoint focuses on implementing the actual elements that make up a design (Text, Screenshots, Shapes) and the core interactions required to manipulate them on the canvas.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Rendering Approach:** I will continue using `CustomPainter` for rendering elements to ensure consistency between the editor preview and future image exports.
+> **Interaction Model:** I will implement a "Bounding Box" with handles for selected elements to allow moving, resizing, and rotating.
 
 ## Proposed Changes
 
-### [Component] Data Models
+### [Component] Element Data Models
 
-#### [NEW] [background_config.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/styling/background_config.dart)
-- Define a sealed class `BackgroundConfig`.
-- Implement sub-classes: `SolidBackground`, `GradientBackground` (Linear/Radial), and `ImageBackground`.
-- Include JSON serialization for persistence.
+#### [MODIFY] [design_element.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/editor/design_element.dart)
+- Update `fromJson` to support concrete subclasses.
+- Add `copyWith` and common fields if missing.
 
-#### [NEW] [font_config.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/styling/font_config.dart)
-- Define `FontConfig` to store font family, source (Google Fonts/System), and default weights.
-
----
-
-### [Component] Styling Feature
-
-#### [NEW] [styling_presets.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/styling/data/styling_presets.dart)
-- Provide a set of curated background and font presets (e.g., "Minimal Blue", "Sunset Gradient", "Modern Sans").
-
-#### [NEW] [styling_provider.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/styling/providers/styling_provider.dart)
-- Create a provider to manage the currently selected background and font for a project.
+#### [NEW] Concrete Element Classes
+- `TextElement`: Stores text content, font settings, and colors.
+- `ScreenshotElement`: Reference to a `ScreenshotItem` ID.
+- `ShapeElement`: Stores shape type (Rectangle/Circle/RoundedRect) and styling.
+- `ImageElement`: Reference to a generic image asset/file.
 
 ---
 
-### [Component] User Interface
+### [Component] Rendering Engine
 
-#### [MODIFY] [project_organizer_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/projects/presentation/project_organizer_screen.dart)
-- Add a "Styling" tab or a section in the UI where users can pick a background and font.
-- For now, this could be a simple BottomSheet or a secondary view in the organizer.
+#### [MODIFY] [canvas_preview.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/widgets/canvas_preview.dart)
+- Update `_CanvasPainter` to render each element type.
+- Implement text rendering using `TextPainter`.
+- Implement image rendering for screenshots (using a cache for performance).
 
 ---
 
-### [Component] Project Model
+### [Component] Interaction & State
 
-#### [MODIFY] [screenshot_project.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/screenshot_project.dart)
-- Add `BackgroundConfig background` and `FontConfig font` to the project model to persist styling choices.
+#### [NEW] [editor_state.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/providers/editor_provider.dart) (Update)
+- Add `selectedElementId` to the state.
+- Add methods: `addElement`, `updateElement`, `removeElement`, `reorderElement` (zIndex).
+
+#### [MODIFY] [editor_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/editor_screen.dart)
+- Implement `GestureDetector` over the canvas to handle:
+    - **Tapping:** Select an element.
+    - **Dragging:** Move the selected element.
+- Add a "Toolbar" to the sidebar to add new elements (Text, Shapes).
+- Implement a "Property Panel" (right sidebar) that updates based on the selected element type (e.g., Change font size for Text, Color for Shapes).
+
+---
+
+### [Component] Layer Management
+
+#### [MODIFY] [editor_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/editor_screen.dart)
+- Implement the "Layers" list in the left sidebar.
+- Allow users to toggle visibility and lock/unlock elements.
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `flutter analyze` to ensure model and JSON logic are correct.
+- Run `flutter analyze` to ensure model integrity.
 
 ### Manual Verification
-- Open a project in the organizer.
-- Select a background preset (e.g., a linear gradient).
-- Select a font preset.
-- Verify the choices are saved (by navigating back and forth).
-- (Visuals will be fully rendered in CP-06/CP-07, but CP-05 ensures the selection logic works).
+- Add a Text element and verify it appears on the canvas.
+- Add a Screenshot element and verify it renders the selected image.
+- Move an element by dragging it.
+- Resize an element using corner handles.
+- Change an element's properties (e.g., color, text) and verify immediate updates.
+- Toggle visibility in the layers panel.

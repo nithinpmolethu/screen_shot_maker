@@ -61,15 +61,15 @@ class StylingBottomSheet extends ConsumerWidget {
         final name = preset['name'] as String;
 
         final bool isSelected = (config is SolidBackground &&
-                project.background is SolidBackground &&
-                (project.background as SolidBackground).color == config.color) ||
+                project.design.background is SolidBackground &&
+                (project.design.background as SolidBackground).color == config.color) ||
             (config is LinearGradientBackground &&
-                project.background is LinearGradientBackground &&
-                (project.background as LinearGradientBackground).colors.first ==
+                project.design.background is LinearGradientBackground &&
+                (project.design.background as LinearGradientBackground).colors.first ==
                     config.colors.first) ||
             (config is RadialGradientBackground &&
-                project.background is RadialGradientBackground &&
-                (project.background as RadialGradientBackground).colors.first ==
+                project.design.background is RadialGradientBackground &&
+                (project.design.background as RadialGradientBackground).colors.first ==
                     config.colors.first);
 
         return InkWell(
@@ -135,7 +135,7 @@ class StylingBottomSheet extends ConsumerWidget {
         final config = preset['config'] as FontConfig;
         final name = preset['name'] as String;
 
-        final isSelected = project.font.family == config.family;
+        final isSelected = project.design.font.family == config.family;
 
         return ListTile(
           title: Text(

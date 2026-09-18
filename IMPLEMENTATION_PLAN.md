@@ -108,15 +108,15 @@ This file is the execution checklist for the project.
 
 ## CP-06 — Design Document & Canvas
 
-- [ ] DesignDocument model
-- [ ] CanvasConfig
-- [ ] DesignElement base model
-- [ ] Coordinate system
-- [ ] Canvas preview
-- [ ] Zoom
-- [ ] Pan
-- [ ] Selection
-- [ ] Bounding box
+- [x] DesignDocument model
+- [x] CanvasConfig
+- [x] DesignElement base model
+- [x] Coordinate system
+- [x] Canvas preview
+- [x] Zoom
+- [x] Pan
+- [x] Selection
+- [x] Bounding box
 
 **Acceptance:** User can open a design and interact with the canvas.
 
@@ -124,20 +124,20 @@ This file is the execution checklist for the project.
 
 ## CP-07 — Design Elements
 
-- [ ] TextElement
-- [ ] ScreenshotElement
-- [ ] ImageElement
-- [ ] ShapeElement
+- [x] TextElement
+- [x] ScreenshotElement
+- [x] ImageElement
+- [x] ShapeElement
 - [ ] DeviceElement
-- [ ] IconElement
-- [ ] BadgeElement
-- [ ] Move
+- [x] IconElement
+- [x] BadgeElement (Basic Shapes)
+- [x] Move
 - [ ] Resize
 - [ ] Rotate
-- [ ] Delete
-- [ ] Layer order
-- [ ] Lock/unlock
-- [ ] Show/hide
+- [x] Delete
+- [x] Layer order
+- [x] Lock/unlock
+- [x] Show/hide
 
 **Acceptance:** Elements can be manipulated on the canvas.
 

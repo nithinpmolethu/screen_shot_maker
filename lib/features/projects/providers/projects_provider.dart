@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/models/screenshot_project.dart';
 import '../../../data/models/screenshot_item.dart';
+import '../../../data/models/editor/design_element.dart';
 import '../../../data/models/styling/background_config.dart';
 import '../../../data/models/styling/font_config.dart';
 import '../../../data/repositories/local_project_repository.dart';
@@ -209,7 +210,7 @@ class Projects extends _$Projects {
 
     if (project != null) {
       final updatedProject = project.copyWith(
-        background: background,
+        design: project.design.copyWith(background: background),
         updatedAt: DateTime.now(),
       );
       await repository.saveProject(updatedProject);
@@ -223,7 +224,58 @@ class Projects extends _$Projects {
 
     if (project != null) {
       final updatedProject = project.copyWith(
-        font: font,
+        design: project.design.copyWith(font: font),
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> addElement(String projectId, DesignElement element) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final updatedProject = project.copyWith(
+        design: project.design.copyWith(
+          elements: [...project.design.elements, element],
+        ),
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> updateElement(String projectId, DesignElement element) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final updatedElements = project.design.elements.map((e) {
+        return e.id == element.id ? element : e;
+      }).toList();
+
+      final updatedProject = project.copyWith(
+        design: project.design.copyWith(elements: updatedElements),
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> removeElement(String projectId, String elementId) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final updatedElements =
+          project.design.elements.where((e) => e.id != elementId).toList();
+
+      final updatedProject = project.copyWith(
+        design: project.design.copyWith(elements: updatedElements),
         updatedAt: DateTime.now(),
       );
       await repository.saveProject(updatedProject);

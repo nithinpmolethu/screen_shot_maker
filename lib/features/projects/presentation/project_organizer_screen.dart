@@ -2,7 +2,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
+import 'package:uuid/uuid.dart';
+import '../../../data/models/editor/design_element.dart';
 import '../../../services/image_service.dart';
 import '../providers/projects_provider.dart';
 import '../../styling/presentation/styling_bottom_sheet.dart';
@@ -133,6 +136,16 @@ class _ProjectOrganizerScreenState extends ConsumerState<ProjectOrganizerScreen>
               ),
               actions: [
                 IconButton(
+                  icon: const Icon(Icons.edit_note),
+                  tooltip: 'Open Editor',
+                  onPressed: () {
+                    context.pushNamed(
+                      'editor',
+                      pathParameters: {'id': widget.projectId},
+                    );
+                  },
+                ),
+                IconButton(
                   icon: const Icon(Icons.palette_outlined),
                   tooltip: 'Style project',
                   onPressed: () {
@@ -236,7 +249,21 @@ class _ProjectOrganizerScreenState extends ConsumerState<ProjectOrganizerScreen>
             if (_isSelectionMode) {
               _toggleSelection(screenshot.id);
             } else {
-              // Future: Open individual editor
+              // Add to design and navigate to editor
+              final element = ScreenshotElement(
+                id: const Uuid().v4(),
+                x: 100,
+                y: 100,
+                width: 800,
+                height: 1600,
+                screenshotId: screenshot.id,
+              );
+              ref.read(projectsProvider.notifier).addElement(widget.projectId, element);
+              
+              context.pushNamed(
+                'editor',
+                pathParameters: {'id': widget.projectId},
+              );
             }
           },
           onDelete: () => ref.read(projectsProvider.notifier).removeScreenshot(
