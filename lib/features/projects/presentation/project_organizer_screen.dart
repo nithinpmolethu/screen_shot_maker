@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 import '../../../services/image_service.dart';
 import '../providers/projects_provider.dart';
+import '../../styling/presentation/styling_bottom_sheet.dart';
 import '../../../data/models/screenshot_project.dart';
 import '../../../data/models/screenshot_item.dart';
 
@@ -131,6 +132,21 @@ class _ProjectOrganizerScreenState extends ConsumerState<ProjectOrganizerScreen>
                 error: (_, __) => const Text('Error'),
               ),
               actions: [
+                IconButton(
+                  icon: const Icon(Icons.palette_outlined),
+                  tooltip: 'Style project',
+                  onPressed: () {
+                    projectAsync.whenData((p) {
+                      if (p != null) {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (context) => StylingBottomSheet(project: p),
+                        );
+                      }
+                    });
+                  },
+                ),
                 IconButton(
                   icon: const Icon(Icons.checklist_rtl),
                   tooltip: 'Select multiple',

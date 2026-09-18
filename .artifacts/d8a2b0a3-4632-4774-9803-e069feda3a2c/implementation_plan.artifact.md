@@ -1,54 +1,52 @@
-# Implementation Plan — CP-04: Screenshot Organizer
+# Implementation Plan — CP-05: Assets, Fonts & Backgrounds
 
-This checkpoint focuses on providing users with tools to organize their imported screenshots. This includes reordering, duplicating, renaming, replacing, and multi-selection for bulk actions.
-
-## User Review Required
-
-> [!IMPORTANT]
-> **Reordering UI:** I will use the `reorderable_grid_view` package to provide a smooth drag-and-drop experience. This requires adding a new dependency.
-> **Selection Model:** I will implement a local selection state in the `ProjectOrganizerScreen` to handle multi-select actions.
+This checkpoint focuses on building the foundational styling system for the screenshots. We will implement models and providers for backgrounds (colors, gradients, images) and fonts.
 
 ## Proposed Changes
 
-### [Component] Dependencies
+### [Component] Data Models
 
-#### [MODIFY] [pubspec.yaml](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/pubspec.yaml)
-- Add `reorderable_grid_view: ^2.3.1` (or latest stable compatible version).
+#### [NEW] [background_config.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/styling/background_config.dart)
+- Define a sealed class `BackgroundConfig`.
+- Implement sub-classes: `SolidBackground`, `GradientBackground` (Linear/Radial), and `ImageBackground`.
+- Include JSON serialization for persistence.
+
+#### [NEW] [font_config.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/styling/font_config.dart)
+- Define `FontConfig` to store font family, source (Google Fonts/System), and default weights.
 
 ---
 
-### [Component] State Management
+### [Component] Styling Feature
 
-#### [MODIFY] [projects_provider.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/projects/providers/projects_provider.dart)
-- Add `reorderScreenshots(String projectId, int oldIndex, int newIndex)`
-- Add `duplicateScreenshot(String projectId, String screenshotId)`
-- Add `renameScreenshot(String projectId, String screenshotId, String newName)`
-- Add `replaceScreenshot(String projectId, String screenshotId, ScreenshotItem newItem)`
+#### [NEW] [styling_presets.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/styling/data/styling_presets.dart)
+- Provide a set of curated background and font presets (e.g., "Minimal Blue", "Sunset Gradient", "Modern Sans").
+
+#### [NEW] [styling_provider.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/styling/providers/styling_provider.dart)
+- Create a provider to manage the currently selected background and font for a project.
 
 ---
 
 ### [Component] User Interface
 
 #### [MODIFY] [project_organizer_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/projects/presentation/project_organizer_screen.dart)
-- Replace `GridView.builder` with `ReorderableGridView.builder`.
-- Implement selection state (`Set<String> _selectedIds`).
-- Add an `AppBar` that changes when items are selected (showing count and bulk actions like Delete).
-- Enhance the `_ScreenshotCard` with:
-    - Long press to enter selection mode.
-    - Checkbox/Overlay for selection.
-    - Context menu (Rename, Replace, Duplicate, Delete).
-- Implement "Rename" dialog.
+- Add a "Styling" tab or a section in the UI where users can pick a background and font.
+- For now, this could be a simple BottomSheet or a secondary view in the organizer.
+
+---
+
+### [Component] Project Model
+
+#### [MODIFY] [screenshot_project.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/screenshot_project.dart)
+- Add `BackgroundConfig background` and `FontConfig font` to the project model to persist styling choices.
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `flutter analyze` to ensure no regressions.
-- Run `flutter build web` to verify web compatibility.
+- Run `flutter analyze` to ensure model and JSON logic are correct.
 
 ### Manual Verification
-- Import multiple screenshots.
-- Drag and drop to reorder them; verify the order persists after a reload.
-- Long press to select multiple items and delete them at once.
-- Duplicate a screenshot and verify it appears in the grid.
-- Rename a screenshot and verify the change is reflected.
-- Replace a screenshot with a new file.
+- Open a project in the organizer.
+- Select a background preset (e.g., a linear gradient).
+- Select a font preset.
+- Verify the choices are saved (by navigating back and forth).
+- (Visuals will be fully rendered in CP-06/CP-07, but CP-05 ensures the selection logic works).

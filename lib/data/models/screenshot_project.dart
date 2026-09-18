@@ -1,4 +1,6 @@
 import 'screenshot_item.dart';
+import 'styling/background_config.dart';
+import 'styling/font_config.dart';
 
 class ScreenshotProject {
   final String id;
@@ -7,6 +9,8 @@ class ScreenshotProject {
   final DateTime updatedAt;
   final String? appName;
   final List<ScreenshotItem> screenshots;
+  final BackgroundConfig background;
+  final FontConfig font;
 
   const ScreenshotProject({
     required this.id,
@@ -15,6 +19,8 @@ class ScreenshotProject {
     required this.updatedAt,
     this.appName,
     this.screenshots = const [],
+    this.background = const SolidBackground(color: 0xFFF5F5F5),
+    this.font = const FontConfig(family: 'Roboto', isGoogleFont: false),
   });
 
   ScreenshotProject copyWith({
@@ -24,6 +30,8 @@ class ScreenshotProject {
     DateTime? updatedAt,
     String? appName,
     List<ScreenshotItem>? screenshots,
+    BackgroundConfig? background,
+    FontConfig? font,
   }) {
     return ScreenshotProject(
       id: id ?? this.id,
@@ -32,6 +40,8 @@ class ScreenshotProject {
       updatedAt: updatedAt ?? this.updatedAt,
       appName: appName ?? this.appName,
       screenshots: screenshots ?? this.screenshots,
+      background: background ?? this.background,
+      font: font ?? this.font,
     );
   }
 
@@ -43,6 +53,8 @@ class ScreenshotProject {
       'updatedAt': updatedAt.toIso8601String(),
       'appName': appName,
       'screenshots': screenshots.map((e) => e.toJson()).toList(),
+      'background': background.toJson(),
+      'font': font.toJson(),
     };
   }
 
@@ -57,6 +69,12 @@ class ScreenshotProject {
               ?.map((e) => ScreenshotItem.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
+      background: json['background'] != null
+          ? BackgroundConfig.fromJson(json['background'] as Map<String, dynamic>)
+          : const SolidBackground(color: 0xFFF5F5F5),
+      font: json['font'] != null
+          ? FontConfig.fromJson(json['font'] as Map<String, dynamic>)
+          : const FontConfig(family: 'Roboto', isGoogleFont: false),
     );
   }
 }

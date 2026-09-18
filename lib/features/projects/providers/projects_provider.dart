@@ -2,6 +2,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/models/screenshot_project.dart';
 import '../../../data/models/screenshot_item.dart';
+import '../../../data/models/styling/background_config.dart';
+import '../../../data/models/styling/font_config.dart';
 import '../../../data/repositories/local_project_repository.dart';
 import '../../../data/repositories/project_repository.dart';
 
@@ -194,6 +196,34 @@ class Projects extends _$Projects {
           project.screenshots.where((s) => !screenshotIds.contains(s.id)).toList();
       final updatedProject = project.copyWith(
         screenshots: updatedScreenshots,
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> updateBackground(String projectId, BackgroundConfig background) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final updatedProject = project.copyWith(
+        background: background,
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> updateFont(String projectId, FontConfig font) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final updatedProject = project.copyWith(
+        font: font,
         updatedAt: DateTime.now(),
       );
       await repository.saveProject(updatedProject);

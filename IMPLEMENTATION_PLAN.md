@@ -92,15 +92,15 @@ This file is the execution checklist for the project.
 
 ## CP-05 — Assets, Fonts & Backgrounds
 
-- [ ] Font model
-- [ ] Bundled fonts
-- [ ] Google Fonts integration if required
-- [ ] Custom font abstraction
-- [ ] Solid backgrounds
-- [ ] Linear gradients
-- [ ] Radial gradients
-- [ ] Image backgrounds
-- [ ] Background presets
+- [x] Font model
+- [x] Bundled fonts
+- [x] Google Fonts integration if required
+- [x] Custom font abstraction
+- [x] Solid backgrounds
+- [x] Linear gradients
+- [x] Radial gradients
+- [x] Image backgrounds
+- [x] Background presets
 
 **Acceptance:** User can choose a font and background configuration.
 
