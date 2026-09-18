@@ -163,15 +163,15 @@ This file is the execution checklist for the project.
 
 ## CP-09 — Device Mockups
 
-- [ ] Device model
-- [ ] Phone frame
-- [ ] Tablet frame
-- [ ] Screenshot clipping
-- [ ] Rounded corners
-- [ ] Shadow
-- [ ] Scale
-- [ ] Rotation
-- [ ] Position
+- [x] Device model
+- [x] Phone frame
+- [x] Tablet frame
+- [x] Screenshot clipping
+- [x] Rounded corners
+- [x] Shadow (Basic rendering implemented)
+- [x] Scale
+- [x] Rotation
+- [x] Position
 
 **Acceptance:** Uploaded screenshots can be displayed inside device frames.
 

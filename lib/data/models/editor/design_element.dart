@@ -33,6 +33,7 @@ sealed class DesignElement {
       'text' => TextElement.fromJson(json),
       'screenshot' => ScreenshotElement.fromJson(json),
       'shape' => ShapeElement.fromJson(json),
+      'device' => DeviceElement.fromJson(json),
       _ => throw Exception('Unknown element type: $type'),
     };
   }
@@ -375,6 +376,108 @@ class ShapeElement extends DesignElement {
       cornerRadius: cornerRadius ?? this.cornerRadius,
       borderWidth: borderWidth ?? this.borderWidth,
       borderColor: borderColor ?? this.borderColor,
+    );
+  }
+}
+
+enum DeviceType { phone, tablet }
+
+class DeviceElement extends DesignElement {
+  final DeviceType deviceType;
+  final String? screenshotId;
+  final int frameColor;
+  final double bezelWidth;
+  final double cornerRadius;
+
+  const DeviceElement({
+    required super.id,
+    required super.x,
+    required super.y,
+    required super.width,
+    required super.height,
+    super.rotation,
+    super.opacity,
+    super.zIndex,
+    super.visible,
+    super.locked,
+    required this.deviceType,
+    this.screenshotId,
+    this.frameColor = 0xFF000000,
+    this.bezelWidth = 20.0,
+    this.cornerRadius = 40.0,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'device',
+        'id': id,
+        'x': x,
+        'y': y,
+        'width': width,
+        'height': height,
+        'rotation': rotation,
+        'opacity': opacity,
+        'zIndex': zIndex,
+        'visible': visible,
+        'locked': locked,
+        'deviceType': deviceType.index,
+        'screenshotId': screenshotId,
+        'frameColor': frameColor,
+        'bezelWidth': bezelWidth,
+        'cornerRadius': cornerRadius,
+      };
+
+  factory DeviceElement.fromJson(Map<String, dynamic> json) => DeviceElement(
+        id: json['id'] as String,
+        x: (json['x'] as num).toDouble(),
+        y: (json['y'] as num).toDouble(),
+        width: (json['width'] as num).toDouble(),
+        height: (json['height'] as num).toDouble(),
+        rotation: (json['rotation'] as num?)?.toDouble() ?? 0.0,
+        opacity: (json['opacity'] as num?)?.toDouble() ?? 1.0,
+        zIndex: json['zIndex'] as int? ?? 0,
+        visible: json['visible'] as bool? ?? true,
+        locked: json['locked'] as bool? ?? false,
+        deviceType: DeviceType.values[json['deviceType'] as int? ?? 0],
+        screenshotId: json['screenshotId'] as String?,
+        frameColor: json['frameColor'] as int? ?? 0xFF000000,
+        bezelWidth: (json['bezelWidth'] as num?)?.toDouble() ?? 20.0,
+        cornerRadius: (json['cornerRadius'] as num?)?.toDouble() ?? 40.0,
+      );
+
+  DeviceElement copyWith({
+    String? id,
+    double? x,
+    double? y,
+    double? width,
+    double? height,
+    double? rotation,
+    double? opacity,
+    int? zIndex,
+    bool? visible,
+    bool? locked,
+    DeviceType? deviceType,
+    String? screenshotId,
+    int? frameColor,
+    double? bezelWidth,
+    double? cornerRadius,
+  }) {
+    return DeviceElement(
+      id: id ?? this.id,
+      x: x ?? this.x,
+      y: y ?? this.y,
+      width: width ?? this.width,
+      height: height ?? this.height,
+      rotation: rotation ?? this.rotation,
+      opacity: opacity ?? this.opacity,
+      zIndex: zIndex ?? this.zIndex,
+      visible: visible ?? this.visible,
+      locked: locked ?? this.locked,
+      deviceType: deviceType ?? this.deviceType,
+      screenshotId: screenshotId ?? this.screenshotId,
+      frameColor: frameColor ?? this.frameColor,
+      bezelWidth: bezelWidth ?? this.bezelWidth,
+      cornerRadius: cornerRadius ?? this.cornerRadius,
     );
   }
 }

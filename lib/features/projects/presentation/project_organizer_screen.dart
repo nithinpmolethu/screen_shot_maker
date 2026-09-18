@@ -249,13 +249,14 @@ class _ProjectOrganizerScreenState extends ConsumerState<ProjectOrganizerScreen>
             if (_isSelectionMode) {
               _toggleSelection(screenshot.id);
             } else {
-              // Add to design and navigate to editor
-              final element = ScreenshotElement(
+              // Add to design as a Device Mockup and navigate to editor
+              final element = DeviceElement(
                 id: const Uuid().v4(),
-                x: 100,
-                y: 100,
-                width: 800,
-                height: 1600,
+                x: 300,
+                y: 300,
+                width: 600,
+                height: 1200,
+                deviceType: DeviceType.phone,
                 screenshotId: screenshot.id,
               );
               ref.read(projectsProvider.notifier).addElement(widget.projectId, element);

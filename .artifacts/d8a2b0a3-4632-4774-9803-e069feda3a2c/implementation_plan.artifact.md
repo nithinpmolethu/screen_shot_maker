@@ -1,39 +1,50 @@
-# Implementation Plan — CP-08: Typography Editor
+# Implementation Plan — CP-09: Device Mockups
 
-This plan covers the implementation of advanced typography controls for text elements, including font family selection, spacing, alignment, and styling.
+This plan covers the implementation of device frames (mockups) for screenshots, including phone and tablet frames with clipping and styling.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Device Frames:** I will implement device frames using `CustomPainter` to draw the bezels and handles. This ensures they are fully resolution-independent and serializable.
+> **Clipping:** Screenshots will be clipped to fit within the device frame's screen area using `canvas.clipRRect`.
 
 ## Proposed Changes
 
 ### [Component] Data Models
 
 #### [MODIFY] [design_element.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/editor/design_element.dart)
-- Update `TextElement` to include:
-    - `letterSpacing` (double)
-    - `lineHeight` (double)
-    - `maxLines` (int?)
-    - `shadows` (List of shadow parameters, simplified for now as a single shadow config)
+- Add `DeviceElement` class.
+- Include `deviceType` (Phone, Tablet), `screenshotId`, `frameColor`, and `bezelWidth`.
+- Update `DesignElement.fromJson` to support `device`.
 
 ---
 
 ### [Component] Rendering Engine
 
 #### [MODIFY] [canvas_preview.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/widgets/canvas_preview.dart)
-- Update `_paintText` to utilize the new properties:
-    - Apply `letterSpacing` and `height` (line height) to the `TextStyle`.
-    - Apply `maxLines` to `TextPainter`.
-    - Implement basic text shadow rendering.
+- Update `_CanvasPainter` to render `DeviceElement`.
+- Implement `_paintDevice` which:
+    - Draws the device frame (outer bezel).
+    - Draws the device screen area.
+    - Clips and draws the screenshot (if `screenshotId` is provided).
+    - Adds subtle details like a speaker grille or notch (optional/basic for now).
 
 ---
 
 ### [Component] User Interface
 
 #### [MODIFY] [editor_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/editor_screen.dart)
-- Expand the **Properties Panel** for `TextElement`:
-    - Add sliders for **Letter Spacing** and **Line Height**.
-    - Add a dropdown for **Alignment** (Left, Center, Right).
-    - Add a weight picker (Light, Normal, Bold, Extra Bold).
-    - Add a font family picker (integrating with Google Fonts presets from CP-05).
-    - Add a color picker (simplified for now as a set of presets or a hex field).
+- Add a "Device" tool to the sidebar.
+- Implement a **Device Selection** dialog or dropdown in the property panel.
+- Allow users to pick which screenshot (from the project's imported list) to display in the frame.
+- Add sliders for `bezelWidth` and `cornerRadius` in the property panel for devices.
+
+---
+
+### [Component] Asset Handling
+
+#### [MODIFY] [canvas_preview.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/widgets/canvas_preview.dart) (Update)
+- Implement an image cache/provider to load and render the actual screenshot bytes in the `CustomPainter` instead of just a placeholder. This is necessary for the "Export" match requirement.
 
 ## Verification Plan
 
@@ -41,8 +52,8 @@ This plan covers the implementation of advanced typography controls for text ele
 - Run `flutter analyze` to ensure model and UI logic are sound.
 
 ### Manual Verification
-- Select a text element on the canvas.
-- Change its **Font Family** and verify the canvas updates.
-- Adjust **Letter Spacing** and **Line Height** sliders; verify the text layout changes in real-time.
-- Toggle between **Left, Center, and Right alignment**.
-- Change the **Text Color** and verify immediate feedback.
+- Add a **Device** element to the canvas.
+- Select a screenshot to be displayed inside it.
+- Verify the screenshot is correctly clipped to the frame's rounded corners.
+- Change the device type (Phone vs Tablet) and verify the frame updates.
+- Adjust the device position, rotation, and scale on the canvas.

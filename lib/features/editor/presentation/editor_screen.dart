@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/models/editor/design_element.dart';
 import '../../../data/models/screenshot_project.dart';
+import '../../../data/models/styling/font_config.dart';
 import '../../styling/data/styling_presets.dart';
 import '../../projects/providers/projects_provider.dart';
 import '../providers/editor_provider.dart';
@@ -122,6 +123,22 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 ref.read(projectsProvider.notifier).addElement(project.id, element);
               },
             ),
+            _ToolButton(
+              icon: Icons.smartphone,
+              label: 'Device',
+              onTap: () {
+                final element = DeviceElement(
+                  id: const Uuid().v4(),
+                  x: 200,
+                  y: 200,
+                  width: 600,
+                  height: 1200,
+                  deviceType: DeviceType.phone,
+                  screenshotId: project.screenshots.isNotEmpty ? project.screenshots.first.id : null,
+                );
+                ref.read(projectsProvider.notifier).addElement(project.id, element);
+              },
+            ),
           ],
         ),
         const Divider(),
@@ -213,6 +230,32 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 max: project.design.canvas.height,
                 onChanged: (v) => _updateElement(project.id, selectedElement, y: v),
               ),
+              _PropertySlider(
+                label: 'Width',
+                value: selectedElement.width,
+                max: project.design.canvas.width * 2,
+                onChanged: (v) => _updateElement(project.id, selectedElement, width: v),
+              ),
+              _PropertySlider(
+                label: 'Height',
+                value: selectedElement.height,
+                max: project.design.canvas.height * 2,
+                onChanged: (v) => _updateElement(project.id, selectedElement, height: v),
+              ),
+              _PropertySlider(
+                label: 'Rotation',
+                value: selectedElement.rotation,
+                min: -3.14,
+                max: 3.14,
+                onChanged: (v) => _updateElement(project.id, selectedElement, rotation: v),
+              ),
+              _PropertySlider(
+                label: 'Opacity',
+                value: selectedElement.opacity,
+                min: 0.0,
+                max: 1.0,
+                onChanged: (v) => _updateElement(project.id, selectedElement, opacity: v),
+              ),
               if (selectedElement is TextElement) ...[
                 const SizedBox(height: 16),
                 const Divider(),
@@ -228,13 +271,16 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   value: selectedElement.fontFamily ?? 'Roboto',
                   decoration: const InputDecoration(labelText: 'Font Family'),
                   items: StylingPresets.fonts.map((f) {
+                    final config = f['config'] as FontConfig;
                     return DropdownMenuItem(
                       value: f['name'] as String,
                       child: Text(f['name'] as String,
-                          style: TextStyle(fontFamily: f['config'].family)),
+                          style: TextStyle(fontFamily: config.family)),
                     );
                   }).toList(),
-                  onChanged: (v) => _updateElement(project.id, selectedElement, fontFamily: v),
+                  onChanged: (v) {
+                    if (v != null) _updateElement(project.id, selectedElement, fontFamily: v);
+                  },
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -249,7 +295,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           DropdownMenuItem(value: FontWeight.w700, child: Text('Bold')),
                           DropdownMenuItem(value: FontWeight.w900, child: Text('Black')),
                         ],
-                        onChanged: (v) => _updateElement(project.id, selectedElement, fontWeight: v),
+                        onChanged: (v) {
+                          if (v != null) _updateElement(project.id, selectedElement, fontWeight: v);
+                        },
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -327,6 +375,81 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   }).toList(),
                 ),
               ],
+              if (selectedElement is DeviceElement) ...[
+                const SizedBox(height: 16),
+                const Divider(),
+                const Text('Device Settings', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<DeviceType>(
+                  value: selectedElement.deviceType,
+                  decoration: const InputDecoration(labelText: 'Type'),
+                  items: const [
+                    DropdownMenuItem(value: DeviceType.phone, child: Text('Phone')),
+                    DropdownMenuItem(value: DeviceType.tablet, child: Text('Tablet')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) _updateElement(project.id, selectedElement, deviceType: v);
+                  },
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String?>(
+                  value: selectedElement.screenshotId,
+                  decoration: const InputDecoration(labelText: 'Screenshot'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('None')),
+                    ...project.screenshots.map((s) {
+                      return DropdownMenuItem(value: s.id, child: Text(s.name));
+                    }),
+                  ],
+                  onChanged: (v) => _updateElement(project.id, selectedElement, screenshotId: v),
+                ),
+                _PropertySlider(
+                  label: 'Bezel',
+                  value: selectedElement.bezelWidth,
+                  min: 0,
+                  max: 100,
+                  onChanged: (v) => _updateElement(project.id, selectedElement, bezelWidth: v),
+                ),
+                _PropertySlider(
+                  label: 'Corners',
+                  value: selectedElement.cornerRadius,
+                  min: 0,
+                  max: 200,
+                  onChanged: (v) => _updateElement(project.id, selectedElement, cornerRadius: v),
+                ),
+                const SizedBox(height: 16),
+                const Text('Frame Color', style: TextStyle(fontSize: 12)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    0xFF000000,
+                    0xFFFFFFFF,
+                    0xFFCCCCCC,
+                    0xFF1A1A1A,
+                    0xFF333333,
+                  ].map((c) {
+                    final isSelected = selectedElement.frameColor == c;
+                    return InkWell(
+                      onTap: () => _updateElement(project.id, selectedElement, frameColor: c),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: Color(c),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected
+                                ? Theme.of(context).colorScheme.primary
+                                : Colors.grey,
+                            width: isSelected ? 2 : 1,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
               const SizedBox(height: 32),
               ElevatedButton.icon(
                 onPressed: () {
@@ -350,6 +473,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   void _updateElement(String projectId, DesignElement element,
       {double? x,
       double? y,
+      double? width,
+      double? height,
+      double? rotation,
+      double? opacity,
       String? text,
       double? fontSize,
       String? fontFamily,
@@ -357,12 +484,21 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       TextAlign? textAlign,
       double? letterSpacing,
       double? lineHeight,
-      int? color}) {
+      int? color,
+      DeviceType? deviceType,
+      String? screenshotId,
+      double? bezelWidth,
+      double? cornerRadius,
+      int? frameColor}) {
     DesignElement updated = element;
     if (element is TextElement) {
       updated = element.copyWith(
         x: x ?? element.x,
         y: y ?? element.y,
+        width: width ?? element.width,
+        height: height ?? element.height,
+        rotation: rotation ?? element.rotation,
+        opacity: opacity ?? element.opacity,
         text: text ?? element.text,
         fontSize: fontSize ?? element.fontSize,
         fontFamily: fontFamily ?? element.fontFamily,
@@ -376,11 +512,34 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       updated = element.copyWith(
         x: x ?? element.x,
         y: y ?? element.y,
+        width: width ?? element.width,
+        height: height ?? element.height,
+        rotation: rotation ?? element.rotation,
+        opacity: opacity ?? element.opacity,
+        color: color ?? element.color,
       );
     } else if (element is ScreenshotElement) {
       updated = element.copyWith(
         x: x ?? element.x,
         y: y ?? element.y,
+        width: width ?? element.width,
+        height: height ?? element.height,
+        rotation: rotation ?? element.rotation,
+        opacity: opacity ?? element.opacity,
+      );
+    } else if (element is DeviceElement) {
+      updated = element.copyWith(
+        x: x ?? element.x,
+        y: y ?? element.y,
+        width: width ?? element.width,
+        height: height ?? element.height,
+        rotation: rotation ?? element.rotation,
+        opacity: opacity ?? element.opacity,
+        deviceType: deviceType ?? element.deviceType,
+        screenshotId: screenshotId ?? element.screenshotId,
+        bezelWidth: bezelWidth ?? element.bezelWidth,
+        cornerRadius: cornerRadius ?? element.cornerRadius,
+        frameColor: frameColor ?? element.frameColor,
       );
     }
     ref.read(projectsProvider.notifier).updateElement(projectId, updated);

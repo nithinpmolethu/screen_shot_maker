@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
@@ -9,8 +10,32 @@ import '../data/models/screenshot_item.dart';
 
 class ImageService {
   static final Map<String, Uint8List> _webImageCache = {};
+  static final Map<String, ui.Image> _uiImageCache = {};
 
   static Uint8List? getWebImage(String id) => _webImageCache[id];
+
+  static Future<ui.Image> loadUiImage(String path, {String? id}) async {
+    if (id != null && _uiImageCache.containsKey(id)) {
+      return _uiImageCache[id]!;
+    }
+
+    final Uint8List bytes;
+    if (kIsWeb) {
+      bytes = _webImageCache[id] ?? Uint8List(0);
+      if (bytes.isEmpty) throw Exception('Image not found in web cache');
+    } else {
+      bytes = await File(path).readAsBytes();
+    }
+
+    final codec = await ui.instantiateImageCodec(bytes);
+    final frame = await codec.getNextFrame();
+    final image = frame.image;
+
+    if (id != null) {
+      _uiImageCache[id] = image;
+    }
+    return image;
+  }
 
   static Future<List<PlatformFile>> pickScreenshots() async {
     final result = await FilePicker.platform.pickFiles(
