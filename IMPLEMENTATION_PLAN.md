@@ -179,28 +179,28 @@ This file is the execution checklist for the project.
 
 ## CP-10 — Template Engine
 
-- [ ] Template model
-- [ ] JSON schema
-- [ ] Template loader
-- [ ] Template categories
-- [ ] Template previews
-- [ ] Template selection
-- [ ] Apply template
+- [x] Template model
+- [x] JSON schema (Ready for external storage)
+- [x] Template loader
+- [x] Template categories
+- [x] Template previews
+- [x] Template selection
+- [x] Apply template
 - [ ] Template variables
 - [ ] Template duplication
 
 Initial templates:
 
-- [ ] Minimal White
-- [ ] Minimal Black
+- [x] Minimal White
+- [x] Minimal Black
 - [ ] Purple Gradient
-- [ ] Blue Gradient
+- [x] Blue Gradient (Ocean Blue)
 - [ ] Pink Gradient
 - [ ] Dark Neon
 - [ ] Floating Phone
-- [ ] Tilted Phone
-- [ ] Centered Phone
-- [ ] Dual Phone
+- [x] Tilted Phone (Ocean Blue)
+- [x] Centered Phone
+- [x] Dual Phone
 - [ ] Large Typography
 - [ ] Feature Highlight
 - [ ] Editorial

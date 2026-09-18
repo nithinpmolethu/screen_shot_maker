@@ -5,6 +5,7 @@ import '../../../data/models/screenshot_item.dart';
 import '../../../data/models/editor/design_element.dart';
 import '../../../data/models/styling/background_config.dart';
 import '../../../data/models/styling/font_config.dart';
+import '../../../data/models/templates/template.dart';
 import '../../../data/repositories/local_project_repository.dart';
 import '../../../data/repositories/project_repository.dart';
 
@@ -276,6 +277,41 @@ class Projects extends _$Projects {
 
       final updatedProject = project.copyWith(
         design: project.design.copyWith(elements: updatedElements),
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> applyTemplate(String projectId, Template template) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final List<DesignElement> mappedElements = [];
+      int slotIndex = 0;
+
+      for (final element in template.design.elements) {
+        if (element is DeviceElement) {
+          // Map a screenshot if available
+          String? screenshotId;
+          if (slotIndex < project.screenshots.length) {
+            screenshotId = project.screenshots[slotIndex].id;
+            slotIndex++;
+          }
+          
+          mappedElements.add(element.copyWith(
+            id: const Uuid().v4(), // Give it a real ID for manipulation
+            screenshotId: screenshotId,
+          ));
+        } else {
+          mappedElements.add(element);
+        }
+      }
+
+      final updatedProject = project.copyWith(
+        design: template.design.copyWith(elements: mappedElements),
         updatedAt: DateTime.now(),
       );
       await repository.saveProject(updatedProject);

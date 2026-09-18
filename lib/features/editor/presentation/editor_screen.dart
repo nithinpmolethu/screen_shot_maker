@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/models/editor/design_element.dart';
 import '../../../data/models/screenshot_project.dart';
+import '../../../data/models/styling/background_config.dart';
 import '../../../data/models/styling/font_config.dart';
+import '../../../data/models/templates/template.dart';
 import '../../styling/data/styling_presets.dart';
+import '../../templates/data/template_repository.dart';
 import '../../projects/providers/projects_provider.dart';
 import '../providers/editor_provider.dart';
 import 'widgets/canvas_preview.dart';
@@ -83,88 +86,164 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   Widget _buildSidebar(ScreenshotProject project) {
-    return Column(
-      children: [
-        const Padding(
-          padding: EdgeInsets.all(16.0),
-          child: Text('Add Elements', style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _ToolButton(
-              icon: Icons.title,
-              label: 'Text',
-              onTap: () {
-                final element = TextElement(
-                  id: const Uuid().v4(),
-                  x: 100,
-                  y: 100,
-                  width: 300,
-                  height: 100,
-                  text: 'Double tap to edit',
-                );
-                ref.read(projectsProvider.notifier).addElement(project.id, element);
-              },
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          const TabBar(
+            tabs: [
+              Tab(text: 'Layers', icon: Icon(Icons.layers_outlined)),
+              Tab(text: 'Templates', icon: Icon(Icons.auto_awesome_motion_outlined)),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _buildLayersList(project),
+                _buildTemplatesList(project),
+              ],
             ),
-            _ToolButton(
-              icon: Icons.rectangle_outlined,
-              label: 'Shape',
-              onTap: () {
-                final element = ShapeElement(
-                  id: const Uuid().v4(),
-                  x: 150,
-                  y: 150,
-                  width: 200,
-                  height: 200,
-                  shapeType: ShapeType.rectangle,
-                  color: Colors.blue.withValues(alpha: 0.5).toARGB32(),
-                );
-                ref.read(projectsProvider.notifier).addElement(project.id, element);
-              },
-            ),
-            _ToolButton(
-              icon: Icons.smartphone,
-              label: 'Device',
-              onTap: () {
-                final element = DeviceElement(
-                  id: const Uuid().v4(),
-                  x: 200,
-                  y: 200,
-                  width: 600,
-                  height: 1200,
-                  deviceType: DeviceType.phone,
-                  screenshotId: project.screenshots.isNotEmpty ? project.screenshots.first.id : null,
-                );
-                ref.read(projectsProvider.notifier).addElement(project.id, element);
-              },
-            ),
-          ],
-        ),
-        const Divider(),
-        const Padding(
-          padding: EdgeInsets.all(16.0),
-          child: Text('Layers', style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        Expanded(
-          child: project.design.elements.isEmpty
-              ? const Center(child: Text('No elements yet', style: TextStyle(color: Colors.grey)))
-              : ListView.builder(
-                  itemCount: project.design.elements.length,
-                  itemBuilder: (context, index) {
-                    final element = project.design.elements[index];
-                    return ListTile(
-                      leading: Icon(_getElementIcon(element)),
-                      title: Text(_getElementName(element)),
-                      onTap: () {
-                        ref.read(editorStateProvider.notifier).selectElement(element.id);
-                      },
-                      selected: ref.watch(editorStateProvider) == element.id,
+          ),
+          const Divider(),
+          const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: Text('Quick Add', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _ToolButton(
+                  icon: Icons.title,
+                  label: 'Text',
+                  onTap: () {
+                    final element = TextElement(
+                      id: const Uuid().v4(),
+                      x: 100,
+                      y: 100,
+                      width: 300,
+                      height: 100,
+                      text: 'New Text',
                     );
+                    ref.read(projectsProvider.notifier).addElement(project.id, element);
                   },
                 ),
-        ),
-      ],
+                _ToolButton(
+                  icon: Icons.rectangle_outlined,
+                  label: 'Shape',
+                  onTap: () {
+                    final element = ShapeElement(
+                      id: const Uuid().v4(),
+                      x: 150,
+                      y: 150,
+                      width: 200,
+                      height: 200,
+                      shapeType: ShapeType.rectangle,
+                      color: Colors.blue.withValues(alpha: 0.5).toARGB32(),
+                    );
+                    ref.read(projectsProvider.notifier).addElement(project.id, element);
+                  },
+                ),
+                _ToolButton(
+                  icon: Icons.smartphone,
+                  label: 'Device',
+                  onTap: () {
+                    final element = DeviceElement(
+                      id: const Uuid().v4(),
+                      x: 200,
+                      y: 200,
+                      width: 600,
+                      height: 1200,
+                      deviceType: DeviceType.phone,
+                      screenshotId:
+                          project.screenshots.isNotEmpty ? project.screenshots.first.id : null,
+                    );
+                    ref.read(projectsProvider.notifier).addElement(project.id, element);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLayersList(ScreenshotProject project) {
+    return project.design.elements.isEmpty
+        ? const Center(child: Text('No elements yet', style: TextStyle(color: Colors.grey)))
+        : ListView.builder(
+            itemCount: project.design.elements.length,
+            itemBuilder: (context, index) {
+              final element = project.design.elements[index];
+              return ListTile(
+                dense: true,
+                leading: Icon(_getElementIcon(element), size: 18),
+                title: Text(_getElementName(element), style: const TextStyle(fontSize: 12)),
+                onTap: () {
+                  ref.read(editorStateProvider.notifier).selectElement(element.id);
+                },
+                selected: ref.watch(editorStateProvider) == element.id,
+              );
+            },
+          );
+  }
+
+  Widget _buildTemplatesList(ScreenshotProject project) {
+    return GridView.builder(
+      padding: const EdgeInsets.all(8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 0.8,
+      ),
+      itemCount: TemplateRepository.builtInTemplates.length,
+      itemBuilder: (context, index) {
+        final template = TemplateRepository.builtInTemplates[index];
+        return InkWell(
+          onTap: () {
+            ref.read(projectsProvider.notifier).applyTemplate(project.id, template);
+          },
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      gradient: template.design.background is LinearGradientBackground
+                          ? LinearGradient(
+                              colors: (template.design.background as LinearGradientBackground)
+                                  .colors
+                                  .map((c) => Color(c))
+                                  .toList(),
+                            )
+                          : null,
+                      color: template.design.background is SolidBackground
+                          ? Color((template.design.background as SolidBackground).color)
+                          : Colors.grey.shade200,
+                    ),
+                    child: const Center(
+                      child: Icon(Icons.auto_awesome_motion, color: Colors.white, size: 24),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: Text(
+                    template.name,
+                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

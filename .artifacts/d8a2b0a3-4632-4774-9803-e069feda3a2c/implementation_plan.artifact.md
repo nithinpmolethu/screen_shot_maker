@@ -1,59 +1,65 @@
-# Implementation Plan — CP-09: Device Mockups
+# Implementation Plan — CP-10: Template Engine
 
-This plan covers the implementation of device frames (mockups) for screenshots, including phone and tablet frames with clipping and styling.
+This plan covers the implementation of a data-driven template system that allows users to apply pre-configured layouts to their screenshot projects.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> **Device Frames:** I will implement device frames using `CustomPainter` to draw the bezels and handles. This ensures they are fully resolution-independent and serializable.
-> **Clipping:** Screenshots will be clipped to fit within the device frame's screen area using `canvas.clipRRect`.
+> **Template Logic:** Applying a template will overwrite the current `DesignDocument` of the project. We'll implement a mapping logic that assigns the project's imported screenshots to the template's designated "slots" (e.g., Slot 1, Slot 2).
+> [!NOTE]
+> **Built-in Templates:** Initially, templates will be defined in code as objects. In later stages, we can move these to JSON files in assets for easier updates.
 
 ## Proposed Changes
 
 ### [Component] Data Models
 
-#### [MODIFY] [design_element.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/editor/design_element.dart)
-- Add `DeviceElement` class.
-- Include `deviceType` (Phone, Tablet), `screenshotId`, `frameColor`, and `bezelWidth`.
-- Update `DesignElement.fromJson` to support `device`.
+#### [NEW] [template.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/templates/template.dart)
+- Define `Template` class with properties: `id`, `name`, `category`, `previewIcon`, and a `DesignDocument` (which may contain placeholders).
+- Define `TemplateCategory` enum or string constants.
 
 ---
 
-### [Component] Rendering Engine
+### [Component] Template Feature
 
-#### [MODIFY] [canvas_preview.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/widgets/canvas_preview.dart)
-- Update `_CanvasPainter` to render `DeviceElement`.
-- Implement `_paintDevice` which:
-    - Draws the device frame (outer bezel).
-    - Draws the device screen area.
-    - Clips and draws the screenshot (if `screenshotId` is provided).
-    - Adds subtle details like a speaker grille or notch (optional/basic for now).
+#### [NEW] [template_repository.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/templates/data/template_repository.dart)
+- Provide a collection of built-in templates.
+- Implement initial templates:
+    - **Minimal White:** White background, centered phone.
+    - **Minimal Black:** Dark background, centered phone.
+    - **Ocean Blue:** Blue gradient, tilted phone.
+    - **Dual Phone:** Two phones side-by-side.
+
+#### [NEW] [template_service.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/templates/services/template_service.dart)
+- Logic to "apply" a template to a project:
+    - Iterates through `DesignElement`s in the template.
+    - If a `DeviceElement` has a slot index, it assigns the corresponding `screenshotId` from the project's list.
+    - Updates the project's design document via `ProjectsProvider`.
 
 ---
 
 ### [Component] User Interface
 
 #### [MODIFY] [editor_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/editor_screen.dart)
-- Add a "Device" tool to the sidebar.
-- Implement a **Device Selection** dialog or dropdown in the property panel.
-- Allow users to pick which screenshot (from the project's imported list) to display in the frame.
-- Add sliders for `bezelWidth` and `cornerRadius` in the property panel for devices.
+- Update the left sidebar to include a **"Templates"** tab.
+- Display a grid of template previews (using icons or basic renderings for now).
+- On selection, call the template service to apply the layout.
 
 ---
 
-### [Component] Asset Handling
+### [Component] Project Model
 
-#### [MODIFY] [canvas_preview.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/widgets/canvas_preview.dart) (Update)
-- Implement an image cache/provider to load and render the actual screenshot bytes in the `CustomPainter` instead of just a placeholder. This is necessary for the "Export" match requirement.
+#### [MODIFY] [screenshot_project.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/screenshot_project.dart)
+- (Optional) Track the `templateId` if we want to know which template is currently active, although the design document itself becomes the source of truth once modified.
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `flutter analyze` to ensure model and UI logic are sound.
+- Run `flutter analyze` to ensure model integrity.
 
 ### Manual Verification
-- Add a **Device** element to the canvas.
-- Select a screenshot to be displayed inside it.
-- Verify the screenshot is correctly clipped to the frame's rounded corners.
-- Change the device type (Phone vs Tablet) and verify the frame updates.
-- Adjust the device position, rotation, and scale on the canvas.
+- Open the editor for a project with 2+ screenshots.
+- Open the "Templates" tab.
+- Select "Minimal White"; verify the background turns white and a single phone appears with the first screenshot.
+- Select "Dual Phone"; verify two phones appear with different screenshots.
+- Select "Ocean Blue"; verify the background changes to a gradient and the phone rotates.
+- Verify that changes persist after applying a template.
