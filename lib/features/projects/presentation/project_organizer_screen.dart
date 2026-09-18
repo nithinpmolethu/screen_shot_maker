@@ -123,13 +123,26 @@ class _ProjectOrganizerScreenState extends ConsumerState<ProjectOrganizerScreen>
       itemCount: project.screenshots.length,
       itemBuilder: (context, index) {
         final screenshot = project.screenshots[index];
+        final webBytes = kIsWeb ? ImageService.getWebImage(screenshot.id) : null;
+
         return Card(
           clipBehavior: Clip.antiAlias,
           child: Stack(
             fit: StackFit.expand,
             children: [
               kIsWeb
-                  ? const Center(child: Icon(Icons.image))
+                  ? (webBytes != null
+                      ? Image.memory(webBytes, fit: BoxFit.cover)
+                      : const Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.image_not_supported_outlined),
+                              SizedBox(height: 4),
+                              Text('Cached only', style: TextStyle(fontSize: 10)),
+                            ],
+                          ),
+                        ))
                   : Image.file(
                       File(screenshot.thumbnailPath ?? screenshot.originalPath),
                       fit: BoxFit.cover,

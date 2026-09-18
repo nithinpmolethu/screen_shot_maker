@@ -1,6 +1,6 @@
-# Task: Upgrade AGP and Kotlin Versions
+# Task: Fix Web Assets & Icons
 
-- [x] Upgrade `com.android.application` version in `settings.gradle.kts`
-- [x] Upgrade `org.jetbrains.kotlin.android` version in `settings.gradle.kts`
-- [x] Verify implementation with `flutter analyze`
-- [x] Verify implementation with `flutter build web` (as an alternative to Android in this environment)
+- [x] Enable Material Icons in `pubspec.yaml`
+- [x] Implement in-memory cache in `ImageService`
+- [x] Update `ProjectOrganizerScreen` to display web images
+- [x] Verify implementation

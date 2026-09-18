@@ -1,22 +1,43 @@
-# Implementation Plan — Upgrade AGP and Kotlin Versions
+# Implementation Plan — Fix Web Assets & Icons
 
-This plan addresses the warnings regarding outdated Android Gradle Plugin (AGP) and Kotlin versions.
+This plan addresses the issues visible in the web screenshot: icons not loading and screenshots appearing as placeholders.
+
+## User Review Required
+
+> [!NOTE]
+> **Web Persistence:** On the web, screenshots will be kept in memory. This means if you refresh the browser page, the screenshot images will disappear (placeholder will show) until you re-import them. A permanent solution (e.g., IndexedDB) is scheduled for later phases.
 
 ## Proposed Changes
 
-### [Component] Android Build Configuration
+### [Component] Flutter Configuration
 
-#### [MODIFY] [settings.gradle.kts](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/android/settings.gradle.kts)
-- Upgrade `com.android.application` to version `8.11.1`.
-- Upgrade `org.jetbrains.kotlin.android` to version `2.2.20`.
+#### [MODIFY] [pubspec.yaml](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/pubspec.yaml)
+- Add the `flutter:` section with `uses-material-design: true` to enable Material Icons on all platforms.
 
-#### [MODIFY] [app/build.gradle.kts](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/android/app/build.gradle.kts)
-- Ensure `compileSdk` and `targetSdk` are aligned with the new versions (36 is already set in `local.properties`).
+---
+
+### [Component] Services
+
+#### [MODIFY] [image_service.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/services/image_service.dart)
+- Implement an in-memory cache (`_webImageCache`) specifically for the Web platform.
+- Store the picked image bytes in this cache during `processScreenshot`.
+- Provide a static method `getWebImage(String id)` to retrieve these bytes.
+
+---
+
+### [Component] User Interface
+
+#### [MODIFY] [project_organizer_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/projects/presentation/project_organizer_screen.dart)
+- Update the screenshot grid to check for cached web images.
+- Use `Image.memory` to display the screenshot if it exists in the `ImageService` cache.
+- Fall back to a descriptive placeholder (e.g., "Image in memory") only if the cache is empty.
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `flutter analyze` to verify configuration validity.
+- Run `flutter analyze` to ensure no syntax errors.
 
 ### Manual Verification
-- Run `flutter run` on an Android device to confirm the build warnings are gone and the app builds successfully.
+- Run `flutter run -d chrome` (or refresh the existing session).
+- Verify that icons in the sidebar and buttons (Home, Settings, Add) are now visible.
+- Import a screenshot and verify it renders in the grid immediately.

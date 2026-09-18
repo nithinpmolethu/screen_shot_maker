@@ -8,6 +8,10 @@ import 'package:uuid/uuid.dart';
 import '../data/models/screenshot_item.dart';
 
 class ImageService {
+  static final Map<String, Uint8List> _webImageCache = {};
+
+  static Uint8List? getWebImage(String id) => _webImageCache[id];
+
   static Future<List<PlatformFile>> pickScreenshots() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
@@ -52,9 +56,9 @@ class ImageService {
       await thumbFile.writeAsBytes(img.encodeJpg(thumbnail, quality: 85));
       thumbPath = thumbFile.path;
     } else {
-      // For web, we can't save to disk easily.
+      // For web, cache the bytes in memory
+      _webImageCache[id] = bytes;
       finalPath = file.name;
-      // In a real app, we might store bytes in IndexedDB or similar.
     }
 
     return ScreenshotItem(
