@@ -33,13 +33,13 @@ This file is the execution checklist for the project.
 
 ## CP-01 — App Shell
 
-- [ ] Home screen
-- [ ] Recent projects section
-- [ ] New Project action
-- [ ] Settings placeholder
-- [ ] Responsive desktop layout
-- [ ] Responsive mobile layout
-- [ ] Empty states
+- [x] Home screen
+- [x] Recent projects section
+- [x] New Project action
+- [x] Settings placeholder
+- [x] Responsive desktop layout
+- [x] Responsive mobile layout
+- [x] Empty states
 
 **Acceptance:** User can navigate between Home, New Project, and Settings.
 

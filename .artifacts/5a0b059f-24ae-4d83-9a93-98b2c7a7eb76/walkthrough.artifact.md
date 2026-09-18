@@ -1,44 +1,38 @@
-# Walkthrough - CP-00: Foundation
+# Walkthrough - CP-01: App Shell
 
-The foundation for Screenshot Maker is now complete. We have established a robust, scalable architecture based on Riverpod and GoRouter, with a modern design system.
+The application shell and dashboard are now implemented with full responsive support for Web and Android.
 
 ## Changes Made
 
-### 1. Project Dependencies
-- Added `flutter_riverpod` and `riverpod_annotation` for state management.
-- Added `go_router` for declarative routing.
-- Added `google_fonts` for typography.
-- Configured `riverpod_generator` and `build_runner` for type-safe state generation.
+### 1. Responsive Navigation
+- Implemented `AppShell` which wraps the main content.
+- **Desktop/Tablet:** Uses a `NavigationRail` (extended on desktop).
+- **Mobile:** Uses a `NavigationBar` at the bottom.
+- Integrated with `GoRouter` via `ShellRoute` for seamless state-driven navigation.
 
-### 2. Feature-First Structure
-Implemented the recommended directory layout:
-- `lib/app/`: App-level configuration (Router).
-- `lib/core/theme/`: Centralized design system.
-- `lib/features/home/`: Initial feature implementation.
-- `lib/services/`: Placeholder for future data services.
+### 2. Dashboard Design
+- **Hero Section:** High-impact CTA for creating new projects.
+- **Recent Projects:** Implemented with an empty state placeholder.
+- **Templates:** Responsive grid showing featured template categories (Minimal, Gradient, Dark).
+- Optimized for different screen sizes using a new `ResponsiveLayout` utility.
 
-### 3. Visual System
-- Created `AppTheme` using Material 3 and Google Fonts (Inter).
-- Defined light and dark modes with a consistent purple seed color.
+### 3. Navigation & Routing
+- Added `/settings` route.
+- Navigation between Home and Settings is fully functional.
 
-### 4. Navigation
-- Setup `GoRouter` as a Riverpod provider (`routerProvider`).
-- Configured an initial home route and error handling.
-
-### 5. Home Screen
-- Implemented a clean, modern placeholder home screen with a "New Project" action.
+### 4. Technical Polish
+- Used Material 3 "surface container" colors and updated `withValues` API for future-proofing.
+- Centralized breakpoints in `core/utils/responsive_layout.dart`.
 
 ## Verification Results
 
 ### Automated Tests
-- **Flutter Analyze**: `PASS` (0 issues found).
-- **Web Build**: `PASS` (Successfully built `build/web`).
-- **Widget Test**: `PASS` (Verified app loads and displays home screen).
+- **Flutter Analyze:** `PASS` (0 issues).
+- **Web Build:** `PASS`.
 
 ### Manual Verification
-- Verified `AndroidManifest.xml` includes `INTERNET` permission for Google Fonts.
-- Verified `main.dart` correctly initializes `ProviderScope` and `MaterialApp.router`.
-- Verified `AppTheme` handles `CardThemeData` correctly to avoid type errors.
+- Verified layout transition from Sidebar to Bottom Bar when resizing.
+- Verified "See all" and "New Project" buttons are present (logic to be added in next checkpoints).
 
-> [!NOTE]
-> The app is now ready for **CP-01 — App Shell**, where we will implement the full dashboard and navigation structure.
+> [!TIP]
+> The app now feels like a professional tool. Next, we will focus on **CP-02 — Project Management**, enabling users to actually create and save projects locally.
