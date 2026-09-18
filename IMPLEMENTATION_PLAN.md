@@ -1,0 +1,306 @@
+# Screenshot Maker — Implementation Plan
+
+This file is the execution checklist for the project.
+
+## Rules
+
+1. Implement one checkpoint at a time.
+2. Do not implement future checkpoints unless explicitly requested.
+3. The project must compile after every checkpoint.
+4. Run `flutter analyze` after each checkpoint.
+5. Test Android and Web whenever the checkpoint affects both platforms.
+6. Do not rewrite working architecture without a documented reason.
+7. Update this checklist only after the checkpoint has been tested.
+
+---
+
+## CP-00 — Foundation
+
+- [ ] Flutter project created
+- [ ] Android target configured
+- [ ] Web target configured
+- [ ] Feature-first folder structure
+- [ ] App theme
+- [ ] Routing
+- [ ] Basic error handling
+- [ ] README and architecture docs added
+- [ ] `flutter analyze` passes
+- [ ] `flutter build web` passes
+
+**Acceptance:** App launches on Android and Web with a clean home screen.
+
+---
+
+## CP-01 — App Shell
+
+- [ ] Home screen
+- [ ] Recent projects section
+- [ ] New Project action
+- [ ] Settings placeholder
+- [ ] Responsive desktop layout
+- [ ] Responsive mobile layout
+- [ ] Empty states
+
+**Acceptance:** User can navigate between Home, New Project, and Settings.
+
+---
+
+## CP-02 — Project Management
+
+- [ ] Project model
+- [ ] Create project
+- [ ] Rename project
+- [ ] Delete project
+- [ ] Save project
+- [ ] Load project
+- [ ] Recent projects
+- [ ] Local persistence abstraction
+
+**Acceptance:** Create a project, close/reopen the app, and recover the project.
+
+---
+
+## CP-03 — Bulk Screenshot Import
+
+- [ ] Android file picker
+- [ ] Web file picker
+- [ ] Multiple image selection
+- [ ] PNG/JPG/JPEG/WEBP validation
+- [ ] Image metadata
+- [ ] Original file references
+- [ ] Thumbnail generation
+- [ ] Import progress/loading state
+- [ ] Import error handling
+
+**Acceptance:** Import 5–10 screenshots and see all of them in the project.
+
+---
+
+## CP-04 — Screenshot Organizer
+
+- [ ] Screenshot grid
+- [ ] Reorder
+- [ ] Delete
+- [ ] Replace
+- [ ] Duplicate
+- [ ] Rename
+- [ ] Selection state
+
+**Acceptance:** User can completely organize an imported screenshot set.
+
+---
+
+## CP-05 — Assets, Fonts & Backgrounds
+
+- [ ] Font model
+- [ ] Bundled fonts
+- [ ] Google Fonts integration if required
+- [ ] Custom font abstraction
+- [ ] Solid backgrounds
+- [ ] Linear gradients
+- [ ] Radial gradients
+- [ ] Image backgrounds
+- [ ] Background presets
+
+**Acceptance:** User can choose a font and background configuration.
+
+---
+
+## CP-06 — Design Document & Canvas
+
+- [ ] DesignDocument model
+- [ ] CanvasConfig
+- [ ] DesignElement base model
+- [ ] Coordinate system
+- [ ] Canvas preview
+- [ ] Zoom
+- [ ] Pan
+- [ ] Selection
+- [ ] Bounding box
+
+**Acceptance:** User can open a design and interact with the canvas.
+
+---
+
+## CP-07 — Design Elements
+
+- [ ] TextElement
+- [ ] ScreenshotElement
+- [ ] ImageElement
+- [ ] ShapeElement
+- [ ] DeviceElement
+- [ ] IconElement
+- [ ] BadgeElement
+- [ ] Move
+- [ ] Resize
+- [ ] Rotate
+- [ ] Delete
+- [ ] Layer order
+- [ ] Lock/unlock
+- [ ] Show/hide
+
+**Acceptance:** Elements can be manipulated on the canvas.
+
+---
+
+## CP-08 — Typography Editor
+
+- [ ] Font family
+- [ ] Font size
+- [ ] Font weight
+- [ ] Letter spacing
+- [ ] Line height
+- [ ] Alignment
+- [ ] Text color
+- [ ] Opacity
+- [ ] Shadow
+- [ ] Auto wrapping
+- [ ] Max lines
+
+**Acceptance:** Text changes update the canvas immediately.
+
+---
+
+## CP-09 — Device Mockups
+
+- [ ] Device model
+- [ ] Phone frame
+- [ ] Tablet frame
+- [ ] Screenshot clipping
+- [ ] Rounded corners
+- [ ] Shadow
+- [ ] Scale
+- [ ] Rotation
+- [ ] Position
+
+**Acceptance:** Uploaded screenshots can be displayed inside device frames.
+
+---
+
+## CP-10 — Template Engine
+
+- [ ] Template model
+- [ ] JSON schema
+- [ ] Template loader
+- [ ] Template categories
+- [ ] Template previews
+- [ ] Template selection
+- [ ] Apply template
+- [ ] Template variables
+- [ ] Template duplication
+
+Initial templates:
+
+- [ ] Minimal White
+- [ ] Minimal Black
+- [ ] Purple Gradient
+- [ ] Blue Gradient
+- [ ] Pink Gradient
+- [ ] Dark Neon
+- [ ] Floating Phone
+- [ ] Tilted Phone
+- [ ] Centered Phone
+- [ ] Dual Phone
+- [ ] Large Typography
+- [ ] Feature Highlight
+- [ ] Editorial
+- [ ] Glass
+- [ ] Soft 3D
+- [ ] Color Blocks
+- [ ] Abstract Shapes
+- [ ] Professional
+- [ ] Playful
+- [ ] Full-Bleed
+
+**Acceptance:** Templates are data-driven and do not require a new screen/widget for each template.
+
+---
+
+## CP-11 — Undo / Redo
+
+- [ ] Command/history model
+- [ ] Undo
+- [ ] Redo
+- [ ] Keyboard shortcuts
+- [ ] History limits
+- [ ] Avoid unnecessary image duplication
+
+**Acceptance:** Common editor actions can be safely undone and redone.
+
+---
+
+## CP-12 — Responsive Editor
+
+- [ ] Desktop side panels
+- [ ] Mobile bottom sheets
+- [ ] Mouse drag
+- [ ] Touch drag
+- [ ] Pinch zoom
+- [ ] Keyboard shortcuts
+- [ ] Responsive canvas
+- [ ] Responsive properties panel
+
+**Acceptance:** Editor is usable on Web desktop and Android.
+
+---
+
+## CP-13 — Connected Backgrounds
+
+- [ ] Shared background coordinate system
+- [ ] Multi-screenshot background
+- [ ] Alignment
+- [ ] Preview
+- [ ] Export consistency
+
+**Acceptance:** Multiple screenshots can visually form one continuous background.
+
+---
+
+## CP-14 — Export Renderer
+
+- [ ] Shared design model renderer
+- [ ] High-resolution rendering
+- [ ] PNG
+- [ ] JPG
+- [ ] WEBP where appropriate
+- [ ] Export current
+- [ ] Export selected
+- [ ] Export all
+- [ ] Export progress
+- [ ] Export errors
+
+**Acceptance:** Exported image matches the editor preview.
+
+---
+
+## CP-15 — Google Play Output
+
+- [ ] Android phone preset
+- [ ] Android tablet preset
+- [ ] Feature graphic preset
+- [ ] Dimension validation
+- [ ] File-size validation
+- [ ] Export naming
+- [ ] ZIP export
+
+**Acceptance:** User can export a complete store screenshot set.
+
+---
+
+## CP-16 — Polish & Release
+
+- [ ] Loading states
+- [ ] Error states
+- [ ] Empty states
+- [ ] Animations
+- [ ] Performance optimization
+- [ ] Web memory optimization
+- [ ] Android performance testing
+- [ ] Release Android build
+- [ ] Web production build
+- [ ] App icon
+- [ ] Splash screen
+- [ ] Privacy policy
+- [ ] Final QA
+
+**Acceptance:** Production-ready MVP.
