@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/utils/responsive_layout.dart';
+import '../../../data/models/editor/canvas_presets.dart';
 import '../../../data/models/editor/design_document.dart';
 import '../../../data/models/editor/design_element.dart';
 import '../../../data/models/screenshot_project.dart';
@@ -403,6 +404,46 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const Text('Canvas Presets', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<CanvasPreset>(
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  hint: const Text('Choose Preset'),
+                  items: CanvasPreset.playStorePresets.map((p) {
+                    return DropdownMenuItem(
+                      value: p,
+                      child: Text(p.name, style: const TextStyle(fontSize: 12)),
+                    );
+                  }).toList(),
+                  onChanged: (p) async {
+                    if (p != null) {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text('Resize Canvas?'),
+                          content: Text('This will resize the canvas to ${p.width.toInt()}x${p.height.toInt()}. Existing elements may need manual adjustment.'),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+                            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Resize')),
+                          ],
+                        ),
+                      );
+                      if (confirmed == true) {
+                        final nextCanvas = workingDesign.canvas.copyWith(
+                          width: p.width,
+                          height: p.height,
+                        );
+                        _recordAction(project.id, workingDesign.copyWith(canvas: nextCanvas));
+                      }
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 16),
                 _PropertySlider(
                   label: 'Page Count',
                   value: workingDesign.canvas.pageCount.toDouble(),
@@ -1006,6 +1047,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               leading: const Icon(Icons.web_outlined),
               title: const Text('Export as WEBP'),
               onTap: () => Navigator.pop(context, ExportFormat.webp),
+            ),
+            ListTile(
+              leading: const Icon(Icons.archive_outlined),
+              title: const Text('Export All as ZIP (PNG)'),
+              onTap: () => Navigator.pop(context, ExportFormat.zip),
             ),
             const SizedBox(height: 16),
           ],

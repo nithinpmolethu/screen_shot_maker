@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -11,7 +12,7 @@ import '../features/editor/presentation/widgets/design_renderer.dart';
 // Conditional import for web
 import 'export_service_web.dart' if (dart.library.io) 'export_service_stub.dart';
 
-enum ExportFormat { png, jpg, webp }
+enum ExportFormat { png, jpg, webp, zip }
 
 class ExportService {
   static Future<List<ui.Image>> renderDesignToImages({
@@ -20,6 +21,14 @@ class ExportService {
     double pixelRatio = 2.0,
   }) async {
     final canvasConfig = design.canvas;
+
+    if (canvasConfig.width < 320 || canvasConfig.height < 320) {
+      throw Exception('Canvas is too small for Play Store (min 320px)');
+    }
+    if (canvasConfig.width > 3840 || canvasConfig.height > 3840) {
+      throw Exception('Canvas is too large for Play Store (max 3840px)');
+    }
+
     final List<ui.Image> pages = [];
 
     for (int i = 0; i < canvasConfig.pageCount; i++) {
@@ -76,6 +85,30 @@ class ExportService {
     ExportFormat format = ExportFormat.png,
     double quality = 0.9,
   }) async {
+    if (format == ExportFormat.zip) {
+      final archive = Archive();
+      const extension = 'png'; // ZIP will contain PNGs by default for quality
+
+      for (int i = 0; i < images.length; i++) {
+        final bytes = await _encodeImage(images[i], ExportFormat.png, quality);
+        if (bytes != null) {
+          final fileName = '${projectName.replaceAll(' ', '_')}_page_${i + 1}.$extension';
+          archive.addFile(ArchiveFile(fileName, bytes.length, bytes));
+        }
+      }
+
+      final zipBytes = ZipEncoder().encode(archive);
+      if (zipBytes == null) return;
+
+      final zipFileName = '${projectName.replaceAll(' ', '_')}_export.zip';
+      if (kIsWeb) {
+        await WebExporter.saveFile(Uint8List.fromList(zipBytes), zipFileName);
+      } else {
+        await _saveToDisk(Uint8List.fromList(zipBytes), zipFileName);
+      }
+      return;
+    }
+
     for (int i = 0; i < images.length; i++) {
       final bytes = await _encodeImage(images[i], format, quality);
       if (bytes == null) continue;

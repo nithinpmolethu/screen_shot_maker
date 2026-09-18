@@ -275,13 +275,13 @@ Initial templates:
 
 ## CP-15 — Google Play Output
 
-- [ ] Android phone preset
-- [ ] Android tablet preset
-- [ ] Feature graphic preset
-- [ ] Dimension validation
-- [ ] File-size validation
-- [ ] Export naming
-- [ ] ZIP export
+- [x] Android phone preset
+- [x] Android tablet preset
+- [x] Feature graphic preset
+- [x] Dimension validation
+- [x] File-size validation
+- [x] Export naming
+- [x] ZIP export
 
 **Acceptance:** User can export a complete store screenshot set.
 
