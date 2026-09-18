@@ -11,6 +11,8 @@ import '../../../data/models/styling/font_config.dart';
 import '../../styling/data/styling_presets.dart';
 import '../../templates/data/template_repository.dart';
 import '../../projects/providers/projects_provider.dart';
+import '../../../services/export_service.dart';
+import '../providers/editor_images_provider.dart';
 import '../providers/editor_history_provider.dart';
 import '../providers/editor_provider.dart';
 import 'widgets/canvas_preview.dart';
@@ -108,7 +110,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     IconButton(
                       icon: const Icon(Icons.file_download_outlined),
                       tooltip: 'Export',
-                      onPressed: () {},
+                      onPressed: () => _showExportOptions(project, workingDesign),
                     ),
                   ],
                 ],
@@ -166,7 +168,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           ),
                           IconButton(
                             icon: const Icon(Icons.file_download_outlined),
-                            onPressed: () {},
+                            onPressed: () => _showExportOptions(project, workingDesign),
                           ),
                         ],
                       ),
@@ -980,6 +982,77 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   void _updateLive(String projectId, DesignDocument design) {
     ref.read(editorHistoryProvider.notifier).updatePresent(design);
+  }
+
+  Future<void> _showExportOptions(ScreenshotProject project, DesignDocument design) async {
+    final format = await showModalBottomSheet<ExportFormat>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(title: Text('Export Project', style: TextStyle(fontWeight: FontWeight.bold))),
+            ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: const Text('Export as PNG (Lossless)'),
+              onTap: () => Navigator.pop(context, ExportFormat.png),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_outlined),
+              title: const Text('Export as JPG'),
+              onTap: () => Navigator.pop(context, ExportFormat.jpg),
+            ),
+            ListTile(
+              leading: const Icon(Icons.web_outlined),
+              title: const Text('Export as WEBP'),
+              onTap: () => Navigator.pop(context, ExportFormat.webp),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+
+    if (format != null && mounted) {
+      _exportDesign(project, design, format);
+    }
+  }
+
+  Future<void> _exportDesign(ScreenshotProject project, DesignDocument design, ExportFormat format) async {
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    scaffoldMessenger.showSnackBar(
+      const SnackBar(content: Row(
+        children: [
+          SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+          SizedBox(width: 16),
+          Text('Rendering high-res images...'),
+        ],
+      ), duration: Duration(seconds: 30)),
+    );
+
+    try {
+      final loadedImages = ref.read(editorImagesProvider);
+      final images = await ExportService.renderDesignToImages(
+        design: design,
+        loadedImages: loadedImages,
+      );
+
+      await ExportService.saveExportedImages(
+        images: images,
+        projectName: project.name,
+        format: format,
+      );
+
+      scaffoldMessenger.clearSnackBars();
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text('Exported ${images.length} pages successfully!')),
+      );
+    } catch (e) {
+      scaffoldMessenger.clearSnackBars();
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text('Export failed: $e'), backgroundColor: Colors.red),
+      );
+    }
   }
 
   void _recordAction(String projectId, DesignDocument design) {

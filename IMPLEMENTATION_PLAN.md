@@ -258,16 +258,16 @@ Initial templates:
 
 ## CP-14 — Export Renderer
 
-- [ ] Shared design model renderer
-- [ ] High-resolution rendering
-- [ ] PNG
-- [ ] JPG
-- [ ] WEBP where appropriate
-- [ ] Export current
-- [ ] Export selected
-- [ ] Export all
-- [ ] Export progress
-- [ ] Export errors
+- [x] Shared design model renderer
+- [x] High-resolution rendering
+- [x] PNG
+- [x] JPG
+- [x] WEBP where appropriate
+- [x] Export current
+- [x] Export selected
+- [x] Export all
+- [x] Export progress
+- [x] Export errors
 
 **Acceptance:** Exported image matches the editor preview.
 
