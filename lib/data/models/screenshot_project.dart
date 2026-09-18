@@ -1,10 +1,12 @@
+import 'screenshot_item.dart';
+
 class ScreenshotProject {
   final String id;
   final String name;
   final DateTime createdAt;
   final DateTime updatedAt;
   final String? appName;
-  final List<String> screenshotPaths;
+  final List<ScreenshotItem> screenshots;
 
   const ScreenshotProject({
     required this.id,
@@ -12,7 +14,7 @@ class ScreenshotProject {
     required this.createdAt,
     required this.updatedAt,
     this.appName,
-    this.screenshotPaths = const [],
+    this.screenshots = const [],
   });
 
   ScreenshotProject copyWith({
@@ -21,7 +23,7 @@ class ScreenshotProject {
     DateTime? createdAt,
     DateTime? updatedAt,
     String? appName,
-    List<String>? screenshotPaths,
+    List<ScreenshotItem>? screenshots,
   }) {
     return ScreenshotProject(
       id: id ?? this.id,
@@ -29,7 +31,7 @@ class ScreenshotProject {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       appName: appName ?? this.appName,
-      screenshotPaths: screenshotPaths ?? this.screenshotPaths,
+      screenshots: screenshots ?? this.screenshots,
     );
   }
 
@@ -40,7 +42,7 @@ class ScreenshotProject {
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
       'appName': appName,
-      'screenshotPaths': screenshotPaths,
+      'screenshots': screenshots.map((e) => e.toJson()).toList(),
     };
   }
 
@@ -51,8 +53,8 @@ class ScreenshotProject {
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
       appName: json['appName'] as String?,
-      screenshotPaths: (json['screenshotPaths'] as List<dynamic>?)
-              ?.map((e) => e as String)
+      screenshots: (json['screenshots'] as List<dynamic>?)
+              ?.map((e) => ScreenshotItem.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/utils/responsive_layout.dart';
 import '../../projects/presentation/create_project_dialog.dart';
@@ -101,9 +102,9 @@ class HomeScreen extends ConsumerWidget {
     );
 
     if (project != null && context.mounted) {
-      // Future CP: Navigate to editor
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Project "${project.name}" created!')),
+      context.pushNamed(
+        'project_detail',
+        pathParameters: {'id': project.id},
       );
     }
   }
@@ -255,7 +256,10 @@ class _ProjectCard extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
-          // Future CP: Navigate to editor
+          context.pushNamed(
+            'project_detail',
+            pathParameters: {'id': project.id},
+          );
         },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

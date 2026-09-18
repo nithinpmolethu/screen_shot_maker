@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.screen_shot_maker"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/projects/presentation/project_organizer_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'app_shell.dart';
 
@@ -25,6 +26,14 @@ GoRouter router(RouterRef ref) {
             path: '/settings',
             name: 'settings',
             builder: (context, state) => const SettingsScreen(),
+          ),
+          GoRoute(
+            path: '/project/:id',
+            name: 'project_detail',
+            builder: (context, state) {
+              final id = state.pathParameters['id']!;
+              return ProjectOrganizerScreen(projectId: id);
+            },
           ),
         ],
       ),

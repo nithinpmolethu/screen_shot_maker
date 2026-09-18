@@ -62,15 +62,15 @@ This file is the execution checklist for the project.
 
 ## CP-03 — Bulk Screenshot Import
 
-- [ ] Android file picker
-- [ ] Web file picker
-- [ ] Multiple image selection
-- [ ] PNG/JPG/JPEG/WEBP validation
-- [ ] Image metadata
-- [ ] Original file references
-- [ ] Thumbnail generation
-- [ ] Import progress/loading state
-- [ ] Import error handling
+- [x] Android file picker
+- [x] Web file picker
+- [x] Multiple image selection
+- [x] PNG/JPG/JPEG/WEBP validation
+- [x] Image metadata
+- [x] Original file references
+- [x] Thumbnail generation
+- [x] Import progress/loading state
+- [x] Import error handling
 
 **Acceptance:** Import 5–10 screenshots and see all of them in the project.
 
