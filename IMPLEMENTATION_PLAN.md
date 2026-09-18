@@ -246,11 +246,11 @@ Initial templates:
 
 ## CP-13 — Connected Backgrounds
 
-- [ ] Shared background coordinate system
-- [ ] Multi-screenshot background
-- [ ] Alignment
-- [ ] Preview
-- [ ] Export consistency
+- [x] Shared background coordinate system
+- [x] Multi-screenshot background
+- [x] Alignment
+- [x] Preview
+- [x] Export consistency
 
 **Acceptance:** Multiple screenshots can visually form one continuous background.
 

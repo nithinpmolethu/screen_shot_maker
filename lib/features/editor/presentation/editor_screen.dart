@@ -391,13 +391,65 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   Widget _buildProperties(ScreenshotProject project, DesignDocument workingDesign) {
     final selectedId = ref.watch(editorStateProvider);
     if (selectedId == null) {
-      return const Column(
+      return Column(
         children: [
-          Padding(
+          const Padding(
             padding: EdgeInsets.all(16.0),
-            child: Text('Properties', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text('Canvas Settings', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
-          Expanded(child: Center(child: Text('Select an element'))),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _PropertySlider(
+                  label: 'Page Count',
+                  value: workingDesign.canvas.pageCount.toDouble(),
+                  min: 1,
+                  max: 10,
+                  onChanged: (v) {
+                    final nextCanvas = workingDesign.canvas.copyWith(pageCount: v.toInt());
+                    _updateLive(project.id, workingDesign.copyWith(canvas: nextCanvas));
+                  },
+                  onChangeEnd: (v) {
+                    final nextCanvas = workingDesign.canvas.copyWith(pageCount: v.toInt());
+                    _recordAction(project.id, workingDesign.copyWith(canvas: nextCanvas));
+                  },
+                ),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  title: const Text('Continuous Background', style: TextStyle(fontSize: 12)),
+                  value: workingDesign.background.isContinuous,
+                  onChanged: (v) {
+                    final current = workingDesign.background;
+                    BackgroundConfig? next;
+                    if (current is SolidBackground) {
+                      next = SolidBackground(color: current.color, isContinuous: v);
+                    } else if (current is LinearGradientBackground) {
+                      next = current.copyWith(isContinuous: v);
+                    } else if (current is RadialGradientBackground) {
+                      next = current.copyWith(isContinuous: v);
+                    } else if (current is ImageBackground) {
+                      next = current.copyWith(isContinuous: v);
+                    }
+                    if (next != null) {
+                      _recordAction(project.id, workingDesign.copyWith(background: next));
+                    }
+                  },
+                ),
+                const Divider(),
+                const SizedBox(height: 16),
+                const Text('Background Style', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                // Quick background presets could go here
+                ElevatedButton(
+                  onPressed: () {
+                    // Open styling bottom sheet or dialog
+                  },
+                  child: const Text('Change Background'),
+                ),
+              ],
+            ),
+          ),
         ],
       );
     }

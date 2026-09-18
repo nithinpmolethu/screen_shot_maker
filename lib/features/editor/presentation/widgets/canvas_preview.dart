@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../data/models/editor/canvas_config.dart';
 import '../../../../data/models/editor/design_document.dart';
 import '../../../../data/models/editor/design_element.dart';
 import '../../../../data/models/screenshot_project.dart';
@@ -117,7 +118,7 @@ class _CanvasPreviewState extends ConsumerState<CanvasPreview> {
                         ref.read(editorStateProvider.notifier).selectElement(hitElement?.id);
                       },
                       child: Container(
-                        width: canvas.width,
+                        width: canvas.totalWidth,
                         height: canvas.height,
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -138,7 +139,7 @@ class _CanvasPreviewState extends ConsumerState<CanvasPreview> {
                                   selectedId: selectedId,
                                   loadedImages: _loadedImages,
                                 ),
-                                size: Size(canvas.width, canvas.height),
+                                size: Size(canvas.totalWidth, canvas.height),
                               ),
                               if (selectedId != null)
                                 ..._buildHandles(context, ref, workingDesign, selectedId, isMobile),
@@ -274,7 +275,20 @@ class _CanvasPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final design = project.design;
-    _paintBackground(canvas, size, design.background);
+    final canvasConfig = design.canvas;
+
+    if (design.background.isContinuous) {
+      _paintBackground(canvas, size, design.background);
+    } else {
+      for (int i = 0; i < canvasConfig.pageCount; i++) {
+        canvas.save();
+        canvas.translate(i * canvasConfig.width, 0);
+        _paintBackground(canvas, Size(canvasConfig.width, canvasConfig.height), design.background);
+        canvas.restore();
+      }
+    }
+
+    _drawPageBoundaries(canvas, size, canvasConfig);
 
     final sortedElements = List<DesignElement>.from(design.elements)
       ..sort((a, b) => a.zIndex.compareTo(b.zIndex));
@@ -296,6 +310,50 @@ class _CanvasPainter extends CustomPainter {
         _paintDevice(canvas, rect, element);
       }
       canvas.restore();
+    }
+  }
+
+  void _drawPageBoundaries(Canvas canvas, Size size, CanvasConfig config) {
+    if (config.pageCount <= 1) return;
+
+    final dashPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+
+    for (int i = 1; i < config.pageCount; i++) {
+      final x = i * config.width;
+      // Draw dashed line
+      double startY = 0;
+      const dashWidth = 10.0;
+      const dashSpace = 10.0;
+      while (startY < config.height) {
+        canvas.drawLine(Offset(x, startY), Offset(x, startY + dashWidth), dashPaint);
+        startY += dashWidth + dashSpace;
+      }
+    }
+
+    // Draw page labels
+    for (int i = 0; i < config.pageCount; i++) {
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: 'PAGE ${i + 1}',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 40,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      );
+      textPainter.layout();
+      textPainter.paint(
+        canvas,
+        Offset(
+          i * config.width + (config.width - textPainter.width) / 2,
+          20,
+        ),
+      );
     }
   }
 
