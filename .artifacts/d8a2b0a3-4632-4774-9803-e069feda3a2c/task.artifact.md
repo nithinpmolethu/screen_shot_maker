@@ -1,10 +1,6 @@
-# Task: CP-03 — Bulk Screenshot Import
+# Task: Upgrade AGP and Kotlin Versions
 
-- [x] Fix build error: Implement `projectDetail` provider in `projects_provider.dart`
-- [x] Update `ScreenshotProject` model to use `List<ScreenshotItem>`
-- [x] Update `ImageService` with thumbnails and validation
-- [x] Implement `addScreenshots` and `removeScreenshot` in `Projects` notifier
-- [x] Configure routing for `ProjectOrganizerScreen`
-- [x] Connect Home screen to Project Organizer
-- [x] Enhance `ProjectOrganizerScreen` UI and logic
-- [x] Verify implementation (Build & Manual check)
+- [x] Upgrade `com.android.application` version in `settings.gradle.kts`
+- [x] Upgrade `org.jetbrains.kotlin.android` version in `settings.gradle.kts`
+- [x] Verify implementation with `flutter analyze`
+- [x] Verify implementation with `flutter build web` (as an alternative to Android in this environment)

@@ -1,25 +1,22 @@
-# Implementation Plan — Fix Gradle "Already Evaluated" Error
+# Implementation Plan — Upgrade AGP and Kotlin Versions
 
-This plan addresses the `Cannot run Project.afterEvaluate(Action) when the project is already evaluated` error in the Android build.
-
-## User Review Required
-
-> [!IMPORTANT]
-> This change refactors the global SDK override logic to avoid lifecycle conflicts in Gradle.
+This plan addresses the warnings regarding outdated Android Gradle Plugin (AGP) and Kotlin versions.
 
 ## Proposed Changes
 
 ### [Component] Android Build Configuration
 
-#### [MODIFY] [build.gradle.kts](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/android/build.gradle.kts)
-- Combine all `subprojects` logic into a single block.
-- Use `plugins.withType` instead of `afterEvaluate` to configure the Android SDK version. This is more robust and avoids the "already evaluated" error because it reacts to the plugin being applied rather than a specific lifecycle stage.
-- Explicitly check for and configure both `AppExtension` and `LibraryExtension`.
+#### [MODIFY] [settings.gradle.kts](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/android/settings.gradle.kts)
+- Upgrade `com.android.application` to version `8.11.1`.
+- Upgrade `org.jetbrains.kotlin.android` to version `2.2.20`.
+
+#### [MODIFY] [app/build.gradle.kts](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/android/app/build.gradle.kts)
+- Ensure `compileSdk` and `targetSdk` are aligned with the new versions (36 is already set in `local.properties`).
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `flutter analyze` to ensure no regressions.
+- Run `flutter analyze` to verify configuration validity.
 
 ### Manual Verification
-- Execute `flutter run` on an Android device/emulator. The build should now proceed past the evaluation phase and satisfy the SDK 36 requirement.
+- Run `flutter run` on an Android device to confirm the build warnings are gone and the app builds successfully.
