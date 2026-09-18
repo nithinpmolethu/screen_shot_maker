@@ -193,12 +193,25 @@ class _CanvasPainter extends CustomPainter {
           fontSize: element.fontSize,
           fontWeight: element.fontWeight,
           fontFamily: element.fontFamily,
+          letterSpacing: element.letterSpacing,
+          height: element.lineHeight,
+          shadows: element.shadowBlur > 0
+              ? [
+                  Shadow(
+                    color: Color(element.shadowColor),
+                    blurRadius: element.shadowBlur,
+                    offset: Offset(element.shadowOffsetX, element.shadowOffsetY),
+                  ),
+                ]
+              : null,
         ),
       ),
       textAlign: element.textAlign,
       textDirection: TextDirection.ltr,
+      maxLines: element.maxLines,
+      ellipsis: element.maxLines != null ? '...' : null,
     );
-    
+
     textPainter.layout(maxWidth: rect.width);
     textPainter.paint(canvas, rect.topLeft);
   }

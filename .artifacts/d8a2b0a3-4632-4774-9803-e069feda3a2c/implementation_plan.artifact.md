@@ -1,68 +1,48 @@
-# Implementation Plan — CP-07: Design Elements
+# Implementation Plan — CP-08: Typography Editor
 
-This checkpoint focuses on implementing the actual elements that make up a design (Text, Screenshots, Shapes) and the core interactions required to manipulate them on the canvas.
-
-## User Review Required
-
-> [!IMPORTANT]
-> **Rendering Approach:** I will continue using `CustomPainter` for rendering elements to ensure consistency between the editor preview and future image exports.
-> **Interaction Model:** I will implement a "Bounding Box" with handles for selected elements to allow moving, resizing, and rotating.
+This plan covers the implementation of advanced typography controls for text elements, including font family selection, spacing, alignment, and styling.
 
 ## Proposed Changes
 
-### [Component] Element Data Models
+### [Component] Data Models
 
 #### [MODIFY] [design_element.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/data/models/editor/design_element.dart)
-- Update `fromJson` to support concrete subclasses.
-- Add `copyWith` and common fields if missing.
-
-#### [NEW] Concrete Element Classes
-- `TextElement`: Stores text content, font settings, and colors.
-- `ScreenshotElement`: Reference to a `ScreenshotItem` ID.
-- `ShapeElement`: Stores shape type (Rectangle/Circle/RoundedRect) and styling.
-- `ImageElement`: Reference to a generic image asset/file.
+- Update `TextElement` to include:
+    - `letterSpacing` (double)
+    - `lineHeight` (double)
+    - `maxLines` (int?)
+    - `shadows` (List of shadow parameters, simplified for now as a single shadow config)
 
 ---
 
 ### [Component] Rendering Engine
 
 #### [MODIFY] [canvas_preview.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/widgets/canvas_preview.dart)
-- Update `_CanvasPainter` to render each element type.
-- Implement text rendering using `TextPainter`.
-- Implement image rendering for screenshots (using a cache for performance).
+- Update `_paintText` to utilize the new properties:
+    - Apply `letterSpacing` and `height` (line height) to the `TextStyle`.
+    - Apply `maxLines` to `TextPainter`.
+    - Implement basic text shadow rendering.
 
 ---
 
-### [Component] Interaction & State
-
-#### [NEW] [editor_state.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/providers/editor_provider.dart) (Update)
-- Add `selectedElementId` to the state.
-- Add methods: `addElement`, `updateElement`, `removeElement`, `reorderElement` (zIndex).
+### [Component] User Interface
 
 #### [MODIFY] [editor_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/editor_screen.dart)
-- Implement `GestureDetector` over the canvas to handle:
-    - **Tapping:** Select an element.
-    - **Dragging:** Move the selected element.
-- Add a "Toolbar" to the sidebar to add new elements (Text, Shapes).
-- Implement a "Property Panel" (right sidebar) that updates based on the selected element type (e.g., Change font size for Text, Color for Shapes).
-
----
-
-### [Component] Layer Management
-
-#### [MODIFY] [editor_screen.dart](file:///Users/admin/AndroidStudioProjects/screen_shot_maker/lib/features/editor/presentation/editor_screen.dart)
-- Implement the "Layers" list in the left sidebar.
-- Allow users to toggle visibility and lock/unlock elements.
+- Expand the **Properties Panel** for `TextElement`:
+    - Add sliders for **Letter Spacing** and **Line Height**.
+    - Add a dropdown for **Alignment** (Left, Center, Right).
+    - Add a weight picker (Light, Normal, Bold, Extra Bold).
+    - Add a font family picker (integrating with Google Fonts presets from CP-05).
+    - Add a color picker (simplified for now as a set of presets or a hex field).
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `flutter analyze` to ensure model integrity.
+- Run `flutter analyze` to ensure model and UI logic are sound.
 
 ### Manual Verification
-- Add a Text element and verify it appears on the canvas.
-- Add a Screenshot element and verify it renders the selected image.
-- Move an element by dragging it.
-- Resize an element using corner handles.
-- Change an element's properties (e.g., color, text) and verify immediate updates.
-- Toggle visibility in the layers panel.
+- Select a text element on the canvas.
+- Change its **Font Family** and verify the canvas updates.
+- Adjust **Letter Spacing** and **Line Height** sliders; verify the text layout changes in real-time.
+- Toggle between **Left, Center, and Right alignment**.
+- Change the **Text Color** and verify immediate feedback.

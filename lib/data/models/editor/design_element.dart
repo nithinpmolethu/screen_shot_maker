@@ -45,6 +45,13 @@ class TextElement extends DesignElement {
   final String? fontFamily;
   final FontWeight fontWeight;
   final TextAlign textAlign;
+  final double letterSpacing;
+  final double lineHeight;
+  final int? maxLines;
+  final int shadowColor;
+  final double shadowBlur;
+  final double shadowOffsetX;
+  final double shadowOffsetY;
 
   const TextElement({
     required super.id,
@@ -63,6 +70,13 @@ class TextElement extends DesignElement {
     this.fontFamily,
     this.fontWeight = FontWeight.normal,
     this.textAlign = TextAlign.center,
+    this.letterSpacing = 0.0,
+    this.lineHeight = 1.2,
+    this.maxLines,
+    this.shadowColor = 0x00000000,
+    this.shadowBlur = 0.0,
+    this.shadowOffsetX = 0.0,
+    this.shadowOffsetY = 0.0,
   });
 
   @override
@@ -84,6 +98,13 @@ class TextElement extends DesignElement {
         'fontFamily': fontFamily,
         'fontWeight': fontWeight.value,
         'textAlign': textAlign.index,
+        'letterSpacing': letterSpacing,
+        'lineHeight': lineHeight,
+        'maxLines': maxLines,
+        'shadowColor': shadowColor,
+        'shadowBlur': shadowBlur,
+        'shadowOffsetX': shadowOffsetX,
+        'shadowOffsetY': shadowOffsetY,
       };
 
   factory TextElement.fromJson(Map<String, dynamic> json) => TextElement(
@@ -106,6 +127,13 @@ class TextElement extends DesignElement {
           orElse: () => FontWeight.normal,
         ),
         textAlign: TextAlign.values[json['textAlign'] as int? ?? 1],
+        letterSpacing: (json['letterSpacing'] as num?)?.toDouble() ?? 0.0,
+        lineHeight: (json['lineHeight'] as num?)?.toDouble() ?? 1.2,
+        maxLines: json['maxLines'] as int?,
+        shadowColor: json['shadowColor'] as int? ?? 0x00000000,
+        shadowBlur: (json['shadowBlur'] as num?)?.toDouble() ?? 0.0,
+        shadowOffsetX: (json['shadowOffsetX'] as num?)?.toDouble() ?? 0.0,
+        shadowOffsetY: (json['shadowOffsetY'] as num?)?.toDouble() ?? 0.0,
       );
 
   TextElement copyWith({
@@ -125,6 +153,13 @@ class TextElement extends DesignElement {
     String? fontFamily,
     FontWeight? fontWeight,
     TextAlign? textAlign,
+    double? letterSpacing,
+    double? lineHeight,
+    int? maxLines,
+    int? shadowColor,
+    double? shadowBlur,
+    double? shadowOffsetX,
+    double? shadowOffsetY,
   }) {
     return TextElement(
       id: id ?? this.id,
@@ -143,6 +178,13 @@ class TextElement extends DesignElement {
       fontFamily: fontFamily ?? this.fontFamily,
       fontWeight: fontWeight ?? this.fontWeight,
       textAlign: textAlign ?? this.textAlign,
+      letterSpacing: letterSpacing ?? this.letterSpacing,
+      lineHeight: lineHeight ?? this.lineHeight,
+      maxLines: maxLines ?? this.maxLines,
+      shadowColor: shadowColor ?? this.shadowColor,
+      shadowBlur: shadowBlur ?? this.shadowBlur,
+      shadowOffsetX: shadowOffsetX ?? this.shadowOffsetX,
+      shadowOffsetY: shadowOffsetY ?? this.shadowOffsetY,
     );
   }
 }

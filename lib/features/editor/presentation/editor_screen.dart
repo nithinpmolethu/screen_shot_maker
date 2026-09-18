@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/models/editor/design_element.dart';
 import '../../../data/models/screenshot_project.dart';
+import '../../styling/data/styling_presets.dart';
 import '../../projects/providers/projects_provider.dart';
 import '../providers/editor_provider.dart';
 import 'widgets/canvas_preview.dart';
@@ -185,6 +186,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       return const Center(child: Text('Element not found'));
     }
 
+    final DesignElement selectedElement = element;
+
     return Column(
       children: [
         const Padding(
@@ -195,39 +198,139 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text('ID: ${element.id.substring(0, 8)}...', style: const TextStyle(fontSize: 10)),
+              Text('ID: ${selectedElement.id.substring(0, 8)}...',
+                  style: const TextStyle(fontSize: 10)),
               const SizedBox(height: 16),
               _PropertySlider(
                 label: 'X',
-                value: element.x,
+                value: selectedElement.x,
                 max: project.design.canvas.width,
-                onChanged: (v) => _updateElement(project.id, element!, x: v),
+                onChanged: (v) => _updateElement(project.id, selectedElement, x: v),
               ),
               _PropertySlider(
                 label: 'Y',
-                value: element.y,
+                value: selectedElement.y,
                 max: project.design.canvas.height,
-                onChanged: (v) => _updateElement(project.id, element!, y: v),
+                onChanged: (v) => _updateElement(project.id, selectedElement, y: v),
               ),
-              if (element is TextElement) ...[
+              if (selectedElement is TextElement) ...[
                 const SizedBox(height: 16),
+                const Divider(),
+                const Text('Typography', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
                 TextField(
                   decoration: const InputDecoration(labelText: 'Content'),
-                  controller: TextEditingController(text: element.text),
-                  onSubmitted: (v) => _updateElement(project.id, element!, text: v),
+                  controller: TextEditingController(text: selectedElement.text),
+                  onSubmitted: (v) => _updateElement(project.id, selectedElement, text: v),
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: selectedElement.fontFamily ?? 'Roboto',
+                  decoration: const InputDecoration(labelText: 'Font Family'),
+                  items: StylingPresets.fonts.map((f) {
+                    return DropdownMenuItem(
+                      value: f['name'] as String,
+                      child: Text(f['name'] as String,
+                          style: TextStyle(fontFamily: f['config'].family)),
+                    );
+                  }).toList(),
+                  onChanged: (v) => _updateElement(project.id, selectedElement, fontFamily: v),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<FontWeight>(
+                        value: selectedElement.fontWeight,
+                        decoration: const InputDecoration(labelText: 'Weight'),
+                        items: const [
+                          DropdownMenuItem(value: FontWeight.w300, child: Text('Light')),
+                          DropdownMenuItem(value: FontWeight.w400, child: Text('Normal')),
+                          DropdownMenuItem(value: FontWeight.w700, child: Text('Bold')),
+                          DropdownMenuItem(value: FontWeight.w900, child: Text('Black')),
+                        ],
+                        onChanged: (v) => _updateElement(project.id, selectedElement, fontWeight: v),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ToggleButtons(
+                      isSelected: [
+                        selectedElement.textAlign == TextAlign.left,
+                        selectedElement.textAlign == TextAlign.center,
+                        selectedElement.textAlign == TextAlign.right,
+                      ],
+                      onPressed: (index) {
+                        final align = [TextAlign.left, TextAlign.center, TextAlign.right][index];
+                        _updateElement(project.id, selectedElement, textAlign: align);
+                      },
+                      children: const [
+                        Icon(Icons.format_align_left),
+                        Icon(Icons.format_align_center),
+                        Icon(Icons.format_align_right),
+                      ],
+                    ),
+                  ],
                 ),
                 _PropertySlider(
                   label: 'Font Size',
-                  value: element.fontSize,
+                  value: selectedElement.fontSize,
                   min: 8,
                   max: 200,
-                  onChanged: (v) => _updateElement(project.id, element!, fontSize: v),
+                  onChanged: (v) => _updateElement(project.id, selectedElement, fontSize: v),
+                ),
+                _PropertySlider(
+                  label: 'Letter Spacing',
+                  value: selectedElement.letterSpacing,
+                  min: -5,
+                  max: 20,
+                  onChanged: (v) => _updateElement(project.id, selectedElement, letterSpacing: v),
+                ),
+                _PropertySlider(
+                  label: 'Line Height',
+                  value: selectedElement.lineHeight,
+                  min: 0.5,
+                  max: 3.0,
+                  onChanged: (v) => _updateElement(project.id, selectedElement, lineHeight: v),
+                ),
+                const SizedBox(height: 16),
+                const Text('Color', style: TextStyle(fontSize: 12)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    0xFF000000,
+                    0xFFFFFFFF,
+                    0xFFF44336,
+                    0xFF2196F3,
+                    0xFF4CAF50,
+                    0xFFFFEB3B,
+                    0xFF9C27B0,
+                  ].map((c) {
+                    final isSelected = selectedElement.color == c;
+                    return InkWell(
+                      onTap: () => _updateElement(project.id, selectedElement, color: c),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: Color(c),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected
+                                ? Theme.of(context).colorScheme.primary
+                                : Colors.grey,
+                            width: isSelected ? 2 : 1,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
                 ),
               ],
               const SizedBox(height: 32),
               ElevatedButton.icon(
                 onPressed: () {
-                  ref.read(projectsProvider.notifier).removeElement(project.id, element!.id);
+                  ref.read(projectsProvider.notifier).removeElement(project.id, selectedElement.id);
                   ref.read(editorStateProvider.notifier).selectElement(null);
                 },
                 icon: const Icon(Icons.delete_outline),
@@ -245,7 +348,16 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   void _updateElement(String projectId, DesignElement element,
-      {double? x, double? y, String? text, double? fontSize}) {
+      {double? x,
+      double? y,
+      String? text,
+      double? fontSize,
+      String? fontFamily,
+      FontWeight? fontWeight,
+      TextAlign? textAlign,
+      double? letterSpacing,
+      double? lineHeight,
+      int? color}) {
     DesignElement updated = element;
     if (element is TextElement) {
       updated = element.copyWith(
@@ -253,6 +365,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         y: y ?? element.y,
         text: text ?? element.text,
         fontSize: fontSize ?? element.fontSize,
+        fontFamily: fontFamily ?? element.fontFamily,
+        fontWeight: fontWeight ?? element.fontWeight,
+        textAlign: textAlign ?? element.textAlign,
+        letterSpacing: letterSpacing ?? element.letterSpacing,
+        lineHeight: lineHeight ?? element.lineHeight,
+        color: color ?? element.color,
       );
     } else if (element is ShapeElement) {
       updated = element.copyWith(

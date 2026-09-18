@@ -145,15 +145,15 @@ This file is the execution checklist for the project.
 
 ## CP-08 — Typography Editor
 
-- [ ] Font family
-- [ ] Font size
-- [ ] Font weight
-- [ ] Letter spacing
-- [ ] Line height
-- [ ] Alignment
-- [ ] Text color
-- [ ] Opacity
-- [ ] Shadow
+- [x] Font family
+- [x] Font size
+- [x] Font weight
+- [x] Letter spacing
+- [x] Line height
+- [x] Alignment
+- [x] Text color
+- [x] Opacity
+- [x] Shadow (Rendering logic added)
 - [ ] Auto wrapping
 - [ ] Max lines
 
