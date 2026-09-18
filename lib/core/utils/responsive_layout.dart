@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
 
-enum DeviceType { mobile, tablet, desktop }
+enum ScreenType { mobile, tablet, desktop }
 
 class ResponsiveLayout {
   static const double mobileBreakpoint = 600;
   static const double tabletBreakpoint = 1024;
 
-  static DeviceType getDeviceType(BuildContext context) {
+  static ScreenType getDeviceType(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     if (width < mobileBreakpoint) {
-      return DeviceType.mobile;
+      return ScreenType.mobile;
     } else if (width < tabletBreakpoint) {
-      return DeviceType.tablet;
+      return ScreenType.tablet;
     } else {
-      return DeviceType.desktop;
+      return ScreenType.desktop;
     }
   }
 
   static bool isMobile(BuildContext context) =>
-      getDeviceType(context) == DeviceType.mobile;
+      getDeviceType(context) == ScreenType.mobile;
 
   static bool isTablet(BuildContext context) =>
-      getDeviceType(context) == DeviceType.tablet;
+      getDeviceType(context) == ScreenType.tablet;
 
   static bool isDesktop(BuildContext context) =>
-      getDeviceType(context) == DeviceType.desktop;
+      getDeviceType(context) == ScreenType.desktop;
 
   static T value<T>(
     BuildContext context, {
@@ -34,11 +34,11 @@ class ResponsiveLayout {
   }) {
     final deviceType = getDeviceType(context);
     switch (deviceType) {
-      case DeviceType.mobile:
+      case ScreenType.mobile:
         return mobile;
-      case DeviceType.tablet:
+      case ScreenType.tablet:
         return tablet ?? mobile;
-      case DeviceType.desktop:
+      case ScreenType.desktop:
         return desktop ?? tablet ?? mobile;
     }
   }

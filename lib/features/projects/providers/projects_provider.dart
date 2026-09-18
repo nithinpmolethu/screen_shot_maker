@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import '../../../data/models/screenshot_project.dart';
 import '../../../data/models/screenshot_item.dart';
+import '../../../data/models/editor/design_document.dart';
 import '../../../data/models/editor/design_element.dart';
 import '../../../data/models/styling/background_config.dart';
 import '../../../data/models/styling/font_config.dart';
@@ -277,6 +278,20 @@ class Projects extends _$Projects {
 
       final updatedProject = project.copyWith(
         design: project.design.copyWith(elements: updatedElements),
+        updatedAt: DateTime.now(),
+      );
+      await repository.saveProject(updatedProject);
+      ref.invalidateSelf();
+    }
+  }
+
+  Future<void> updateDesign(String projectId, DesignDocument design) async {
+    final repository = ref.read(projectRepositoryProvider);
+    final project = await repository.getProject(projectId);
+
+    if (project != null) {
+      final updatedProject = project.copyWith(
+        design: design,
         updatedAt: DateTime.now(),
       );
       await repository.saveProject(updatedProject);

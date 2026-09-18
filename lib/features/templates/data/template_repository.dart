@@ -5,14 +5,14 @@ import '../../../data/models/templates/template.dart';
 
 class TemplateRepository {
   static final List<Template> builtInTemplates = [
-    Template(
+    const Template(
       id: 'minimal_white',
       name: 'Minimal White',
       category: TemplateCategory.minimal,
       design: DesignDocument(
-        background: const SolidBackground(color: 0xFFFFFFFF),
+        background: SolidBackground(color: 0xFFFFFFFF),
         elements: [
-          const DeviceElement(
+          DeviceElement(
             id: 'slot_1',
             x: 321, // Center (1242 - 600) / 2
             y: 744, // Roughly middle (2688 - 1200) / 2
@@ -25,14 +25,14 @@ class TemplateRepository {
         ],
       ),
     ),
-    Template(
+    const Template(
       id: 'minimal_black',
       name: 'Minimal Black',
       category: TemplateCategory.minimal,
       design: DesignDocument(
-        background: const SolidBackground(color: 0xFF121212),
+        background: SolidBackground(color: 0xFF121212),
         elements: [
-          const DeviceElement(
+          DeviceElement(
             id: 'slot_1',
             x: 321,
             y: 744,
@@ -46,16 +46,16 @@ class TemplateRepository {
         ],
       ),
     ),
-    Template(
+    const Template(
       id: 'ocean_blue',
       name: 'Ocean Blue',
       category: TemplateCategory.colorful,
       design: DesignDocument(
-        background: const LinearGradientBackground(
+        background: LinearGradientBackground(
           colors: [0xFF2196F3, 0xFF0D47A1],
         ),
         elements: [
-          const DeviceElement(
+          DeviceElement(
             id: 'slot_1',
             x: 321,
             y: 744,
@@ -69,14 +69,14 @@ class TemplateRepository {
         ],
       ),
     ),
-    Template(
+    const Template(
       id: 'dual_phone',
       name: 'Dual Phone',
       category: TemplateCategory.multiDevice,
       design: DesignDocument(
-        background: const SolidBackground(color: 0xFFF5F5F5),
+        background: SolidBackground(color: 0xFFF5F5F5),
         elements: [
-          const DeviceElement(
+          DeviceElement(
             id: 'slot_1',
             x: 50,
             y: 744,
@@ -86,7 +86,7 @@ class TemplateRepository {
             cornerRadius: 40,
             bezelWidth: 20,
           ),
-          const DeviceElement(
+          DeviceElement(
             id: 'slot_2',
             x: 642,
             y: 744,

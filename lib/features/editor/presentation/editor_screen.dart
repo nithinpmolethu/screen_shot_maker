@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/utils/responsive_layout.dart';
+import '../../../data/models/editor/design_document.dart';
 import '../../../data/models/editor/design_element.dart';
 import '../../../data/models/screenshot_project.dart';
 import '../../../data/models/styling/background_config.dart';
 import '../../../data/models/styling/font_config.dart';
-import '../../../data/models/templates/template.dart';
 import '../../styling/data/styling_presets.dart';
 import '../../templates/data/template_repository.dart';
 import '../../projects/providers/projects_provider.dart';
+import '../providers/editor_history_provider.dart';
 import '../providers/editor_provider.dart';
 import 'widgets/canvas_preview.dart';
 
@@ -25,67 +28,160 @@ class EditorScreen extends ConsumerStatefulWidget {
 }
 
 class _EditorScreenState extends ConsumerState<EditorScreen> {
+  bool _initialized = false;
+
+  void _initializeHistory(DesignDocument design) {
+    if (_initialized) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(editorHistoryProvider.notifier).initialize(design);
+      setState(() => _initialized = true);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final projectAsync = ref.watch(projectDetailProvider(widget.projectId));
+    final history = ref.watch(editorHistoryProvider);
+    final selectedId = ref.watch(editorStateProvider);
+    final isMobile = ResponsiveLayout.isMobile(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: projectAsync.when(
-          data: (p) => Text('Editing: ${p?.name ?? ""}'),
-          loading: () => const Text('Loading...'),
-          error: (_, __) => const Text('Error'),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.play_arrow_outlined),
-            tooltip: 'Preview',
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.file_download_outlined),
-            tooltip: 'Export',
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: projectAsync.when(
-        data: (project) {
-          if (project == null) return const Center(child: Text('Project not found'));
+    return projectAsync.when(
+      data: (project) {
+        if (project == null) return const Scaffold(body: Center(child: Text('Project not found')));
+        if (!_initialized) _initializeHistory(project.design);
 
-          return Row(
-            children: [
-              // Left Sidebar (Elements/Tools)
-              Container(
-                width: 250,
-                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                child: _buildSidebar(project),
+        final workingDesign = history.present;
+
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () =>
+                ref.read(editorHistoryProvider.notifier).undo(),
+            const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () =>
+                ref.read(editorHistoryProvider.notifier).undo(),
+            const SingleActivator(LogicalKeyboardKey.keyY, control: true): () =>
+                ref.read(editorHistoryProvider.notifier).redo(),
+            const SingleActivator(LogicalKeyboardKey.keyY, meta: true): () =>
+                ref.read(editorHistoryProvider.notifier).redo(),
+            const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): () =>
+                ref.read(editorHistoryProvider.notifier).redo(),
+            const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true): () =>
+                ref.read(editorHistoryProvider.notifier).redo(),
+            // New shortcuts
+            const SingleActivator(LogicalKeyboardKey.delete): () => _deleteSelected(project, workingDesign),
+            const SingleActivator(LogicalKeyboardKey.backspace): () => _deleteSelected(project, workingDesign),
+            const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _nudgeSelected(project, workingDesign, const Offset(-1, 0)),
+            const SingleActivator(LogicalKeyboardKey.arrowRight): () => _nudgeSelected(project, workingDesign, const Offset(1, 0)),
+            const SingleActivator(LogicalKeyboardKey.arrowUp): () => _nudgeSelected(project, workingDesign, const Offset(0, -1)),
+            const SingleActivator(LogicalKeyboardKey.arrowDown): () => _nudgeSelected(project, workingDesign, const Offset(0, 1)),
+            const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): () => _nudgeSelected(project, workingDesign, const Offset(-10, 0)),
+            const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): () => _nudgeSelected(project, workingDesign, const Offset(10, 0)),
+            const SingleActivator(LogicalKeyboardKey.arrowUp, shift: true): () => _nudgeSelected(project, workingDesign, const Offset(0, -10)),
+            const SingleActivator(LogicalKeyboardKey.arrowDown, shift: true): () => _nudgeSelected(project, workingDesign, const Offset(0, 10)),
+          },
+          child: Focus(
+            autofocus: true,
+            child: Scaffold(
+              appBar: AppBar(
+                title: Text(isMobile ? project.name : 'Editing: ${project.name}'),
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.undo),
+                    tooltip: 'Undo',
+                    onPressed: history.canUndo
+                        ? () => ref.read(editorHistoryProvider.notifier).undo()
+                        : null,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.redo),
+                    tooltip: 'Redo',
+                    onPressed: history.canRedo
+                        ? () => ref.read(editorHistoryProvider.notifier).redo()
+                        : null,
+                  ),
+                  const VerticalDivider(),
+                  if (!isMobile) ...[
+                    IconButton(
+                      icon: const Icon(Icons.play_arrow_outlined),
+                      tooltip: 'Preview',
+                      onPressed: () {},
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.file_download_outlined),
+                      tooltip: 'Export',
+                      onPressed: () {},
+                    ),
+                  ],
+                ],
               ),
-              const VerticalDivider(width: 1),
-              // Main Editor Area
-              Expanded(
-                child: Container(
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  child: CanvasPreview(project: project),
-                ),
+              body: Row(
+                children: [
+                  if (!isMobile)
+                    Container(
+                      width: 250,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest
+                          .withValues(alpha: 0.3),
+                      child: _buildSidebar(project, workingDesign),
+                    ),
+                  if (!isMobile) const VerticalDivider(width: 1),
+                  Expanded(
+                    child: Container(
+                      color: Theme.of(context).colorScheme.surfaceContainerLow,
+                      child: CanvasPreview(
+                        project: project.copyWith(design: workingDesign),
+                      ),
+                    ),
+                  ),
+                  if (!isMobile) const VerticalDivider(width: 1),
+                  if (!isMobile)
+                    Container(
+                      width: 250,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest
+                          .withValues(alpha: 0.3),
+                      child: _buildProperties(project, workingDesign),
+                    ),
+                ],
               ),
-              const VerticalDivider(width: 1),
-              // Right Sidebar (Properties)
-              Container(
-                width: 250,
-                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                child: _buildProperties(project),
-              ),
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text('Error: $err')),
-      ),
+              bottomNavigationBar: isMobile
+                  ? BottomAppBar(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.layers_outlined),
+                            onPressed: () => _showMobileSidebar(project, workingDesign),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.add_circle_outline),
+                            onPressed: () => _showMobileAddMenu(project, workingDesign),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.settings_outlined),
+                            onPressed: selectedId != null
+                                ? () => _showMobileProperties(project, workingDesign)
+                                : null,
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.file_download_outlined),
+                            onPressed: () {},
+                          ),
+                        ],
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+        );
+      },
+      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (err, _) => Scaffold(body: Center(child: Text('Error: $err'))),
     );
   }
 
-  Widget _buildSidebar(ScreenshotProject project) {
+  Widget _buildSidebar(ScreenshotProject project, DesignDocument workingDesign) {
     return DefaultTabController(
       length: 2,
       child: Column(
@@ -99,8 +195,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           Expanded(
             child: TabBarView(
               children: [
-                _buildLayersList(project),
-                _buildTemplatesList(project),
+                _buildLayersList(project, workingDesign),
+                _buildTemplatesList(project, workingDesign),
               ],
             ),
           ),
@@ -126,7 +222,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       height: 100,
                       text: 'New Text',
                     );
-                    ref.read(projectsProvider.notifier).addElement(project.id, element);
+                    _recordAction(
+                        project.id,
+                        workingDesign.copyWith(
+                          elements: [...workingDesign.elements, element],
+                        ));
                   },
                 ),
                 _ToolButton(
@@ -142,7 +242,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       shapeType: ShapeType.rectangle,
                       color: Colors.blue.withValues(alpha: 0.5).toARGB32(),
                     );
-                    ref.read(projectsProvider.notifier).addElement(project.id, element);
+                    _recordAction(
+                        project.id,
+                        workingDesign.copyWith(
+                          elements: [...workingDesign.elements, element],
+                        ));
                   },
                 ),
                 _ToolButton(
@@ -159,7 +263,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       screenshotId:
                           project.screenshots.isNotEmpty ? project.screenshots.first.id : null,
                     );
-                    ref.read(projectsProvider.notifier).addElement(project.id, element);
+                    _recordAction(
+                        project.id,
+                        workingDesign.copyWith(
+                          elements: [...workingDesign.elements, element],
+                        ));
                   },
                 ),
               ],
@@ -170,13 +278,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     );
   }
 
-  Widget _buildLayersList(ScreenshotProject project) {
-    return project.design.elements.isEmpty
+  Widget _buildLayersList(ScreenshotProject project, DesignDocument workingDesign) {
+    return workingDesign.elements.isEmpty
         ? const Center(child: Text('No elements yet', style: TextStyle(color: Colors.grey)))
         : ListView.builder(
-            itemCount: project.design.elements.length,
+            itemCount: workingDesign.elements.length,
             itemBuilder: (context, index) {
-              final element = project.design.elements[index];
+              final element = workingDesign.elements[index];
               return ListTile(
                 dense: true,
                 leading: Icon(_getElementIcon(element), size: 18),
@@ -190,7 +298,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           );
   }
 
-  Widget _buildTemplatesList(ScreenshotProject project) {
+  Widget _buildTemplatesList(ScreenshotProject project, DesignDocument workingDesign) {
     return GridView.builder(
       padding: const EdgeInsets.all(8),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -204,7 +312,24 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         final template = TemplateRepository.builtInTemplates[index];
         return InkWell(
           onTap: () {
-            ref.read(projectsProvider.notifier).applyTemplate(project.id, template);
+            final List<DesignElement> mappedElements = [];
+            int slotIndex = 0;
+            for (final element in template.design.elements) {
+              if (element is DeviceElement) {
+                String? screenshotId;
+                if (slotIndex < project.screenshots.length) {
+                  screenshotId = project.screenshots[slotIndex].id;
+                  slotIndex++;
+                }
+                mappedElements.add(element.copyWith(
+                  id: const Uuid().v4(),
+                  screenshotId: screenshotId,
+                ));
+              } else {
+                mappedElements.add(element);
+              }
+            }
+            _recordAction(project.id, template.design.copyWith(elements: mappedElements));
           },
           child: Card(
             clipBehavior: Clip.antiAlias,
@@ -251,6 +376,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     if (element is TextElement) return Icons.title;
     if (element is ShapeElement) return Icons.rectangle_outlined;
     if (element is ScreenshotElement) return Icons.smartphone;
+    if (element is DeviceElement) return Icons.smartphone;
     return Icons.help_outline;
   }
 
@@ -258,10 +384,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     if (element is TextElement) return 'Text: ${element.text}';
     if (element is ShapeElement) return 'Shape';
     if (element is ScreenshotElement) return 'Screenshot';
+    if (element is DeviceElement) return 'Device';
     return 'Element';
   }
 
-  Widget _buildProperties(ScreenshotProject project) {
+  Widget _buildProperties(ScreenshotProject project, DesignDocument workingDesign) {
     final selectedId = ref.watch(editorStateProvider);
     if (selectedId == null) {
       return const Column(
@@ -277,7 +404,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
     DesignElement? element;
     try {
-      element = project.design.elements.firstWhere((e) => e.id == selectedId);
+      element = workingDesign.elements.firstWhere((e) => e.id == selectedId);
     } catch (_) {
       return const Center(child: Text('Element not found'));
     }
@@ -300,40 +427,58 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               _PropertySlider(
                 label: 'X',
                 value: selectedElement.x,
-                max: project.design.canvas.width,
-                onChanged: (v) => _updateElement(project.id, selectedElement, x: v),
+                max: workingDesign.canvas.width,
+                onChanged: (v) =>
+                    _updateElement(project.id, workingDesign, selectedElement, x: v, live: true),
+                onChangeEnd: (v) =>
+                    _updateElement(project.id, workingDesign, selectedElement, x: v),
               ),
               _PropertySlider(
                 label: 'Y',
                 value: selectedElement.y,
-                max: project.design.canvas.height,
-                onChanged: (v) => _updateElement(project.id, selectedElement, y: v),
+                max: workingDesign.canvas.height,
+                onChanged: (v) =>
+                    _updateElement(project.id, workingDesign, selectedElement, y: v, live: true),
+                onChangeEnd: (v) =>
+                    _updateElement(project.id, workingDesign, selectedElement, y: v),
               ),
               _PropertySlider(
                 label: 'Width',
                 value: selectedElement.width,
-                max: project.design.canvas.width * 2,
-                onChanged: (v) => _updateElement(project.id, selectedElement, width: v),
+                max: workingDesign.canvas.width * 2,
+                onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                    width: v, live: true),
+                onChangeEnd: (v) =>
+                    _updateElement(project.id, workingDesign, selectedElement, width: v),
               ),
               _PropertySlider(
                 label: 'Height',
                 value: selectedElement.height,
-                max: project.design.canvas.height * 2,
-                onChanged: (v) => _updateElement(project.id, selectedElement, height: v),
+                max: workingDesign.canvas.height * 2,
+                onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                    height: v, live: true),
+                onChangeEnd: (v) =>
+                    _updateElement(project.id, workingDesign, selectedElement, height: v),
               ),
               _PropertySlider(
                 label: 'Rotation',
                 value: selectedElement.rotation,
                 min: -3.14,
                 max: 3.14,
-                onChanged: (v) => _updateElement(project.id, selectedElement, rotation: v),
+                onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                    rotation: v, live: true),
+                onChangeEnd: (v) =>
+                    _updateElement(project.id, workingDesign, selectedElement, rotation: v),
               ),
               _PropertySlider(
                 label: 'Opacity',
                 value: selectedElement.opacity,
                 min: 0.0,
                 max: 1.0,
-                onChanged: (v) => _updateElement(project.id, selectedElement, opacity: v),
+                onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                    opacity: v, live: true),
+                onChangeEnd: (v) =>
+                    _updateElement(project.id, workingDesign, selectedElement, opacity: v),
               ),
               if (selectedElement is TextElement) ...[
                 const SizedBox(height: 16),
@@ -343,22 +488,24 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 TextField(
                   decoration: const InputDecoration(labelText: 'Content'),
                   controller: TextEditingController(text: selectedElement.text),
-                  onSubmitted: (v) => _updateElement(project.id, selectedElement, text: v),
+                  onSubmitted: (v) =>
+                      _updateElement(project.id, workingDesign, selectedElement, text: v),
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
-                  value: selectedElement.fontFamily ?? 'Roboto',
+                  initialValue: selectedElement.fontFamily ?? 'Roboto',
                   decoration: const InputDecoration(labelText: 'Font Family'),
                   items: StylingPresets.fonts.map((f) {
                     final config = f['config'] as FontConfig;
                     return DropdownMenuItem(
                       value: f['name'] as String,
-                      child: Text(f['name'] as String,
-                          style: TextStyle(fontFamily: config.family)),
+                      child: Text(f['name'] as String, style: TextStyle(fontFamily: config.family)),
                     );
                   }).toList(),
                   onChanged: (v) {
-                    if (v != null) _updateElement(project.id, selectedElement, fontFamily: v);
+                    if (v != null) {
+                      _updateElement(project.id, workingDesign, selectedElement, fontFamily: v);
+                    }
                   },
                 ),
                 const SizedBox(height: 16),
@@ -366,7 +513,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<FontWeight>(
-                        value: selectedElement.fontWeight,
+                        initialValue: selectedElement.fontWeight,
                         decoration: const InputDecoration(labelText: 'Weight'),
                         items: const [
                           DropdownMenuItem(value: FontWeight.w300, child: Text('Light')),
@@ -375,7 +522,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           DropdownMenuItem(value: FontWeight.w900, child: Text('Black')),
                         ],
                         onChanged: (v) {
-                          if (v != null) _updateElement(project.id, selectedElement, fontWeight: v);
+                          if (v != null) {
+                            _updateElement(project.id, workingDesign, selectedElement,
+                                fontWeight: v);
+                          }
                         },
                       ),
                     ),
@@ -388,7 +538,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       ],
                       onPressed: (index) {
                         final align = [TextAlign.left, TextAlign.center, TextAlign.right][index];
-                        _updateElement(project.id, selectedElement, textAlign: align);
+                        _updateElement(project.id, workingDesign, selectedElement,
+                            textAlign: align);
                       },
                       children: const [
                         Icon(Icons.format_align_left),
@@ -403,21 +554,30 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   value: selectedElement.fontSize,
                   min: 8,
                   max: 200,
-                  onChanged: (v) => _updateElement(project.id, selectedElement, fontSize: v),
+                  onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                      fontSize: v, live: true),
+                  onChangeEnd: (v) =>
+                      _updateElement(project.id, workingDesign, selectedElement, fontSize: v),
                 ),
                 _PropertySlider(
                   label: 'Letter Spacing',
                   value: selectedElement.letterSpacing,
                   min: -5,
                   max: 20,
-                  onChanged: (v) => _updateElement(project.id, selectedElement, letterSpacing: v),
+                  onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                      letterSpacing: v, live: true),
+                  onChangeEnd: (v) =>
+                      _updateElement(project.id, workingDesign, selectedElement, letterSpacing: v),
                 ),
                 _PropertySlider(
                   label: 'Line Height',
                   value: selectedElement.lineHeight,
                   min: 0.5,
                   max: 3.0,
-                  onChanged: (v) => _updateElement(project.id, selectedElement, lineHeight: v),
+                  onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                      lineHeight: v, live: true),
+                  onChangeEnd: (v) =>
+                      _updateElement(project.id, workingDesign, selectedElement, lineHeight: v),
                 ),
                 const SizedBox(height: 16),
                 const Text('Color', style: TextStyle(fontSize: 12)),
@@ -435,7 +595,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   ].map((c) {
                     final isSelected = selectedElement.color == c;
                     return InkWell(
-                      onTap: () => _updateElement(project.id, selectedElement, color: c),
+                      onTap: () =>
+                          _updateElement(project.id, workingDesign, selectedElement, color: c),
                       child: Container(
                         width: 24,
                         height: 24,
@@ -443,9 +604,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           color: Color(c),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isSelected
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.grey,
+                            color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey,
                             width: isSelected ? 2 : 1,
                           ),
                         ),
@@ -460,19 +619,21 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 const Text('Device Settings', style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<DeviceType>(
-                  value: selectedElement.deviceType,
+                  initialValue: selectedElement.deviceType,
                   decoration: const InputDecoration(labelText: 'Type'),
                   items: const [
                     DropdownMenuItem(value: DeviceType.phone, child: Text('Phone')),
                     DropdownMenuItem(value: DeviceType.tablet, child: Text('Tablet')),
                   ],
                   onChanged: (v) {
-                    if (v != null) _updateElement(project.id, selectedElement, deviceType: v);
+                    if (v != null) {
+                      _updateElement(project.id, workingDesign, selectedElement, deviceType: v);
+                    }
                   },
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String?>(
-                  value: selectedElement.screenshotId,
+                  initialValue: selectedElement.screenshotId,
                   decoration: const InputDecoration(labelText: 'Screenshot'),
                   items: [
                     const DropdownMenuItem(value: null, child: Text('None')),
@@ -480,21 +641,28 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                       return DropdownMenuItem(value: s.id, child: Text(s.name));
                     }),
                   ],
-                  onChanged: (v) => _updateElement(project.id, selectedElement, screenshotId: v),
+                  onChanged: (v) =>
+                      _updateElement(project.id, workingDesign, selectedElement, screenshotId: v),
                 ),
                 _PropertySlider(
                   label: 'Bezel',
                   value: selectedElement.bezelWidth,
                   min: 0,
                   max: 100,
-                  onChanged: (v) => _updateElement(project.id, selectedElement, bezelWidth: v),
+                  onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                      bezelWidth: v, live: true),
+                  onChangeEnd: (v) =>
+                      _updateElement(project.id, workingDesign, selectedElement, bezelWidth: v),
                 ),
                 _PropertySlider(
                   label: 'Corners',
                   value: selectedElement.cornerRadius,
                   min: 0,
                   max: 200,
-                  onChanged: (v) => _updateElement(project.id, selectedElement, cornerRadius: v),
+                  onChanged: (v) => _updateElement(project.id, workingDesign, selectedElement,
+                      cornerRadius: v, live: true),
+                  onChangeEnd: (v) =>
+                      _updateElement(project.id, workingDesign, selectedElement, cornerRadius: v),
                 ),
                 const SizedBox(height: 16),
                 const Text('Frame Color', style: TextStyle(fontSize: 12)),
@@ -510,7 +678,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   ].map((c) {
                     final isSelected = selectedElement.frameColor == c;
                     return InkWell(
-                      onTap: () => _updateElement(project.id, selectedElement, frameColor: c),
+                      onTap: () =>
+                          _updateElement(project.id, workingDesign, selectedElement, frameColor: c),
                       child: Container(
                         width: 24,
                         height: 24,
@@ -518,9 +687,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           color: Color(c),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isSelected
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.grey,
+                            color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey,
                             width: isSelected ? 2 : 1,
                           ),
                         ),
@@ -532,7 +699,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               const SizedBox(height: 32),
               ElevatedButton.icon(
                 onPressed: () {
-                  ref.read(projectsProvider.notifier).removeElement(project.id, selectedElement.id);
+                  final updatedElements =
+                      workingDesign.elements.where((e) => e.id != selectedElement.id).toList();
+                  _recordAction(project.id, workingDesign.copyWith(elements: updatedElements));
                   ref.read(editorStateProvider.notifier).selectElement(null);
                 },
                 icon: const Icon(Icons.delete_outline),
@@ -549,7 +718,129 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     );
   }
 
-  void _updateElement(String projectId, DesignElement element,
+  void _showMobileSidebar(ScreenshotProject project, DesignDocument workingDesign) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) => Column(
+          children: [
+            const SizedBox(height: 8),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.circular(2))),
+            Expanded(child: _buildSidebar(project, workingDesign)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showMobileProperties(ScreenshotProject project, DesignDocument workingDesign) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) => Column(
+          children: [
+            const SizedBox(height: 8),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.circular(2))),
+            Expanded(child: _buildProperties(project, workingDesign)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showMobileAddMenu(ScreenshotProject project, DesignDocument workingDesign) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(title: Text('Add Element', style: TextStyle(fontWeight: FontWeight.bold))),
+            ListTile(
+              leading: const Icon(Icons.title),
+              title: const Text('Text'),
+              onTap: () {
+                Navigator.pop(context);
+                final element = TextElement(
+                  id: const Uuid().v4(),
+                  x: 100,
+                  y: 100,
+                  width: 300,
+                  height: 100,
+                  text: 'New Text',
+                );
+                _recordAction(project.id, workingDesign.copyWith(elements: [...workingDesign.elements, element]));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.rectangle_outlined),
+              title: const Text('Shape'),
+              onTap: () {
+                Navigator.pop(context);
+                final element = ShapeElement(
+                  id: const Uuid().v4(),
+                  x: 150,
+                  y: 150,
+                  width: 200,
+                  height: 200,
+                  shapeType: ShapeType.rectangle,
+                  color: Colors.blue.withValues(alpha: 0.5).toARGB32(),
+                );
+                _recordAction(project.id, workingDesign.copyWith(elements: [...workingDesign.elements, element]));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.smartphone),
+              title: const Text('Device'),
+              onTap: () {
+                Navigator.pop(context);
+                final element = DeviceElement(
+                  id: const Uuid().v4(),
+                  x: 200,
+                  y: 200,
+                  width: 600,
+                  height: 1200,
+                  deviceType: DeviceType.phone,
+                  screenshotId: project.screenshots.isNotEmpty ? project.screenshots.first.id : null,
+                );
+                _recordAction(project.id, workingDesign.copyWith(elements: [...workingDesign.elements, element]));
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _deleteSelected(ScreenshotProject project, DesignDocument workingDesign) {
+    final selectedId = ref.read(editorStateProvider);
+    if (selectedId != null) {
+      final updatedElements = workingDesign.elements.where((e) => e.id != selectedId).toList();
+      _recordAction(project.id, workingDesign.copyWith(elements: updatedElements));
+      ref.read(editorStateProvider.notifier).selectElement(null);
+    }
+  }
+
+  void _nudgeSelected(ScreenshotProject project, DesignDocument workingDesign, Offset delta) {
+    final selectedId = ref.read(editorStateProvider);
+    if (selectedId != null) {
+      final element = workingDesign.elements.firstWhere((e) => e.id == selectedId);
+      _updateElement(project.id, workingDesign, element, x: element.x + delta.dx, y: element.y + delta.dy);
+    }
+  }
+
+  void _updateElement(String projectId, DesignDocument workingDesign, DesignElement element,
       {double? x,
       double? y,
       double? width,
@@ -568,7 +859,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       String? screenshotId,
       double? bezelWidth,
       double? cornerRadius,
-      int? frameColor}) {
+      int? frameColor,
+      bool live = false}) {
     DesignElement updated = element;
     if (element is TextElement) {
       updated = element.copyWith(
@@ -621,7 +913,26 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         frameColor: frameColor ?? element.frameColor,
       );
     }
-    ref.read(projectsProvider.notifier).updateElement(projectId, updated);
+
+    final updatedElements = workingDesign.elements.map((e) {
+      return e.id == updated.id ? updated : e;
+    }).toList();
+
+    final nextDesign = workingDesign.copyWith(elements: updatedElements);
+    if (live) {
+      _updateLive(projectId, nextDesign);
+    } else {
+      _recordAction(projectId, nextDesign);
+    }
+  }
+
+  void _updateLive(String projectId, DesignDocument design) {
+    ref.read(editorHistoryProvider.notifier).updatePresent(design);
+  }
+
+  void _recordAction(String projectId, DesignDocument design) {
+    ref.read(editorHistoryProvider.notifier).record(design);
+    ref.read(projectsProvider.notifier).updateDesign(projectId, design);
   }
 }
 
@@ -656,6 +967,7 @@ class _PropertySlider extends StatelessWidget {
   final double min;
   final double max;
   final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChangeEnd;
 
   const _PropertySlider({
     required this.label,
@@ -663,6 +975,7 @@ class _PropertySlider extends StatelessWidget {
     this.min = 0,
     required this.max,
     required this.onChanged,
+    this.onChangeEnd,
   });
 
   @override
@@ -676,6 +989,7 @@ class _PropertySlider extends StatelessWidget {
           min: min,
           max: max,
           onChanged: onChanged,
+          onChangeEnd: onChangeEnd,
         ),
       ],
     );

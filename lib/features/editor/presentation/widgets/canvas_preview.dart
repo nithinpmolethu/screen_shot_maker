@@ -1,10 +1,12 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../data/models/editor/design_document.dart';
 import '../../../../data/models/editor/design_element.dart';
 import '../../../../data/models/screenshot_project.dart';
 import '../../../../data/models/styling/background_config.dart';
 import '../../../../services/image_service.dart';
+import '../../providers/editor_history_provider.dart';
 import '../../providers/editor_provider.dart';
 import '../../../projects/providers/projects_provider.dart';
 
@@ -19,11 +21,36 @@ class CanvasPreview extends ConsumerStatefulWidget {
 
 class _CanvasPreviewState extends ConsumerState<CanvasPreview> {
   final Map<String, ui.Image> _loadedImages = {};
+  final TransformationController _transformationController = TransformationController();
+
+  @override
+  void dispose() {
+    _transformationController.dispose();
+    super.dispose();
+  }
+
+  void _fitToScreen(Size canvasSize, Size containerSize) {
+    const double padding = 40.0;
+    final double scaleX = (containerSize.width - padding) / canvasSize.width;
+    final double scaleY = (containerSize.height - padding) / canvasSize.height;
+    final double scale = scaleX < scaleY ? scaleX : scaleY;
+
+    final double offsetX = (containerSize.width - canvasSize.width * scale) / 2;
+    final double offsetY = (containerSize.height - canvasSize.height * scale) / 2;
+
+    _transformationController.value = Matrix4.translationValues(offsetX, offsetY, 0.0)
+      ..multiply(Matrix4.diagonal3Values(scale, scale, 1.0));
+  }
 
   @override
   void initState() {
     super.initState();
     _loadAllImages();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        // Initial fit will happen on first build via LayoutBuilder
+      }
+    });
   }
 
   @override
@@ -64,77 +91,123 @@ class _CanvasPreviewState extends ConsumerState<CanvasPreview> {
   @override
   Widget build(BuildContext context) {
     final selectedId = ref.watch(editorStateProvider);
+    final workingDesign = ref.watch(editorHistoryProvider).present;
+    final isMobile = MediaQuery.of(context).size.width < 600;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final canvas = widget.project.design.canvas;
+        final canvas = workingDesign.canvas;
+        final containerSize = Size(constraints.maxWidth, constraints.maxHeight);
 
-        return InteractiveViewer(
-          boundaryMargin: const EdgeInsets.all(1000),
-          minScale: 0.1,
-          maxScale: 5.0,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32.0),
-              child: GestureDetector(
-                onTapDown: (details) {
-                  final localPos = details.localPosition;
-                  final hitElement = _hitTest(localPos);
-                  ref.read(editorStateProvider.notifier).selectElement(hitElement?.id);
-                },
-                child: Container(
-                  width: canvas.width,
-                  height: canvas.height,
-                  decoration: BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 20,
-                        spreadRadius: 5,
-                      ),
-                    ],
-                  ),
-                  child: ClipRect(
-                    child: Stack(
-                      children: [
-                        CustomPaint(
-                          painter: _CanvasPainter(
-                            project: widget.project,
-                            selectedId: selectedId,
-                            loadedImages: _loadedImages,
-                          ),
-                          size: Size(canvas.width, canvas.height),
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: InteractiveViewer(
+                transformationController: _transformationController,
+                boundaryMargin: const EdgeInsets.all(2000),
+                minScale: 0.05,
+                maxScale: 10.0,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(200.0), // Large padding for easier panning
+                    child: GestureDetector(
+                      onTapDown: (details) {
+                        final localPos = details.localPosition;
+                        final hitElement = _hitTest(workingDesign, localPos);
+                        ref.read(editorStateProvider.notifier).selectElement(hitElement?.id);
+                      },
+                      child: Container(
+                        width: canvas.width,
+                        height: canvas.height,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 20,
+                              spreadRadius: 5,
+                            ),
+                          ],
                         ),
-                        if (selectedId != null)
-                          ..._buildHandles(context, ref, selectedId),
-                      ],
+                        child: ClipRect(
+                          child: Stack(
+                            children: [
+                              CustomPaint(
+                                painter: _CanvasPainter(
+                                  project: widget.project.copyWith(design: workingDesign),
+                                  selectedId: selectedId,
+                                  loadedImages: _loadedImages,
+                                ),
+                                size: Size(canvas.width, canvas.height),
+                              ),
+                              if (selectedId != null)
+                                ..._buildHandles(context, ref, workingDesign, selectedId, isMobile),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
+            Positioned(
+              right: 16,
+              bottom: 16,
+              child: Column(
+                children: [
+                  FloatingActionButton.small(
+                    heroTag: 'zoom_in',
+                    onPressed: () {
+                      _transformationController.value = _transformationController.value.clone()
+                        ..multiply(Matrix4.diagonal3Values(1.2, 1.2, 1.0));
+                    },
+                    child: const Icon(Icons.add),
+                  ),
+                  const SizedBox(height: 8),
+                  FloatingActionButton.small(
+                    heroTag: 'zoom_out',
+                    onPressed: () {
+                      _transformationController.value = _transformationController.value.clone()
+                        ..multiply(Matrix4.diagonal3Values(0.8, 0.8, 1.0));
+                    },
+                    child: const Icon(Icons.remove),
+                  ),
+                  const SizedBox(height: 8),
+                  FloatingActionButton.small(
+                    heroTag: 'fit_screen',
+                    onPressed: () => _fitToScreen(Size(canvas.width, canvas.height), containerSize),
+                    child: const Icon(Icons.fullscreen_exit),
+                  ),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );
   }
 
-  DesignElement? _hitTest(Offset localPos) {
-    final elements = List<DesignElement>.from(widget.project.design.elements.reversed);
+  DesignElement? _hitTest(DesignDocument design, Offset localPos) {
+    final elements = List<DesignElement>.from(design.elements.reversed);
     for (final element in elements) {
+      // Basic hit test with rotation support would be better, but for now simple rect
       final rect = Offset(element.x, element.y) & Size(element.width, element.height);
       if (rect.contains(localPos)) return element;
     }
     return null;
   }
 
-  List<Widget> _buildHandles(BuildContext context, WidgetRef ref, String selectedId) {
+  List<Widget> _buildHandles(BuildContext context, WidgetRef ref, DesignDocument workingDesign,
+      String selectedId, bool isMobile) {
     DesignElement? element;
     try {
-      element = widget.project.design.elements.firstWhere((e) => e.id == selectedId);
+      element = workingDesign.elements.firstWhere((e) => e.id == selectedId);
     } catch (_) {
       return [];
     }
+
+    final borderColor = Theme.of(context).colorScheme.primary;
 
     return [
       Positioned(
@@ -144,30 +217,46 @@ class _CanvasPreviewState extends ConsumerState<CanvasPreview> {
         height: element.height,
         child: GestureDetector(
           onPanUpdate: (details) {
-            final updated = _moveElement(element!, details.delta);
-            ref.read(projectsProvider.notifier).updateElement(widget.project.id, updated);
+            _updateElementLive(workingDesign, element!, details.delta);
+          },
+          onPanEnd: (_) {
+            _recordDesign(workingDesign);
           },
           child: Container(
             decoration: BoxDecoration(
-              border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
+              border: Border.all(color: borderColor, width: 2),
             ),
           ),
         ),
       ),
+      // Future: Add resize handles here
     ];
   }
 
-  DesignElement _moveElement(DesignElement element, Offset delta) {
+  void _updateElementLive(DesignDocument workingDesign, DesignElement element, Offset delta) {
+    DesignElement updated = element;
     if (element is TextElement) {
-      return element.copyWith(x: element.x + delta.dx, y: element.y + delta.dy);
+      updated = element.copyWith(x: element.x + delta.dx, y: element.y + delta.dy);
     } else if (element is ShapeElement) {
-      return element.copyWith(x: element.x + delta.dx, y: element.y + delta.dy);
+      updated = element.copyWith(x: element.x + delta.dx, y: element.y + delta.dy);
     } else if (element is ScreenshotElement) {
-      return element.copyWith(x: element.x + delta.dx, y: element.y + delta.dy);
+      updated = element.copyWith(x: element.x + delta.dx, y: element.y + delta.dy);
     } else if (element is DeviceElement) {
-      return element.copyWith(x: element.x + delta.dx, y: element.y + delta.dy);
+      updated = element.copyWith(x: element.x + delta.dx, y: element.y + delta.dy);
     }
-    return element;
+
+    final updatedElements = workingDesign.elements.map((e) {
+      return e.id == updated.id ? updated : e;
+    }).toList();
+
+    ref
+        .read(editorHistoryProvider.notifier)
+        .updatePresent(workingDesign.copyWith(elements: updatedElements));
+  }
+
+  void _recordDesign(DesignDocument design) {
+    ref.read(editorHistoryProvider.notifier).record(design);
+    ref.read(projectsProvider.notifier).updateDesign(widget.project.id, design);
   }
 }
 

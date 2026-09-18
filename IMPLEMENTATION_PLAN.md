@@ -218,12 +218,12 @@ Initial templates:
 
 ## CP-11 — Undo / Redo
 
-- [ ] Command/history model
-- [ ] Undo
-- [ ] Redo
-- [ ] Keyboard shortcuts
-- [ ] History limits
-- [ ] Avoid unnecessary image duplication
+- [x] Command/history model
+- [x] Undo
+- [x] Redo
+- [x] Keyboard shortcuts
+- [x] History limits
+- [x] Avoid unnecessary image duplication (State-only snapshots)
 
 **Acceptance:** Common editor actions can be safely undone and redone.
 
@@ -231,14 +231,14 @@ Initial templates:
 
 ## CP-12 — Responsive Editor
 
-- [ ] Desktop side panels
-- [ ] Mobile bottom sheets
-- [ ] Mouse drag
-- [ ] Touch drag
-- [ ] Pinch zoom
-- [ ] Keyboard shortcuts
-- [ ] Responsive canvas
-- [ ] Responsive properties panel
+- [x] Desktop side panels
+- [x] Mobile bottom sheets
+- [x] Mouse drag
+- [x] Touch drag
+- [x] Pinch zoom
+- [x] Keyboard shortcuts
+- [x] Responsive canvas
+- [x] Responsive properties panel
 
 **Acceptance:** Editor is usable on Web desktop and Android.
 

@@ -1,14 +1,10 @@
-# Task: CP-10 — Template Engine
+# Task: CP-11 — Undo / Redo
 
-- [x] Implement Template Models
-    - [x] `Template` class
-- [x] Create `TemplateRepository` with initial presets
-    - [x] Minimal White
-    - [x] Minimal Black
-    - [x] Ocean Blue (Tilted)
-    - [x] Dual Phone
-- [x] Implement `TemplateService` for applying templates (Added to `Projects` notifier)
-- [x] Update `EditorScreen` UI
-    - [x] Add "Templates" tab to left sidebar
-    - [x] Implement template grid with previews
-- [x] Verify template application and screenshot mapping
+- [x] Implement `EditorHistoryState` and `EditorHistory` notifier
+- [x] Initialize `EditorHistory` when entering `EditorScreen`
+- [x] Update `EditorScreen` to render from `EditorHistory` present state
+- [x] Implement `record` call on design changes (move, property updates, element addition/deletion)
+- [x] Add Undo/Redo buttons to `EditorScreen` AppBar
+- [x] Implement `Ctrl+Z` / `Cmd+Z` keyboard shortcuts
+- [x] Handle periodic persistence from history to project repository
+- [x] Verify Undo/Redo functionality and state persistence
