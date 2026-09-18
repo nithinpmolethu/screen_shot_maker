@@ -16,16 +16,16 @@ This file is the execution checklist for the project.
 
 ## CP-00 — Foundation
 
-- [ ] Flutter project created
-- [ ] Android target configured
-- [ ] Web target configured
-- [ ] Feature-first folder structure
-- [ ] App theme
-- [ ] Routing
-- [ ] Basic error handling
-- [ ] README and architecture docs added
-- [ ] `flutter analyze` passes
-- [ ] `flutter build web` passes
+- [x] Flutter project created
+- [x] Android target configured
+- [x] Web target configured
+- [x] Feature-first folder structure
+- [x] App theme
+- [x] Routing
+- [x] Basic error handling
+- [x] README and architecture docs added
+- [x] `flutter analyze` passes
+- [x] `flutter build web` passes
 
 **Acceptance:** App launches on Android and Web with a clean home screen.
 
